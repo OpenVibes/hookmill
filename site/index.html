@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hookmill · Your progress, milled into posts.</title>
+<meta name="description" content="Hookmill turns what you built today into post ideas in your own voice, drafts with a real character counter, and posters, banners and clips made by your own coding agents. Self-hosted, open source. You choose when to post.">
+<meta name="theme-color" content="#0E0E0F">
+<meta property="og:title" content="Hookmill · Your progress, milled into posts.">
+<meta property="og:description" content="A self-hosted content factory for people who build in public: ideas, drafts and agent-made media from what you shipped today.">
+<meta property="og:image" content="https://openvibes.github.io/hookmill/assets/shots/today.webp">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="Hookmill home"><img src="assets/icon.svg" width="28" height="28" alt=""><span>Hookmill</span></a>
+  <nav class="links" aria-label="Sections">
+    <a href="#features">Features</a><a href="#screens">Screens</a><a href="#how">How it works</a><a href="#install">Install</a>
+  </nav>
+  <a class="gh" href="https://github.com/OpenVibes/hookmill" aria-label="Hookmill on GitHub">
+    <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.67.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg>
+    <span>GitHub</span>
+  </a>
+</header>
+
+<main id="main">
+<section class="hero" id="top" aria-label="Introduction">
+  <canvas id="field" aria-hidden="true"></canvas>
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <p class="pill"><span class="dot"></span>Open source · self-hosted · v0.1.0</p>
+      <h1>You shipped the <span class="swap" id="swap" aria-live="polite">build</span>.<br>Now say so.</h1>
+      <p class="lede">Hookmill takes what you made today, from commits and builds to films and notes, and turns it into post ideas in your own voice. When a post needs a poster, a banner or a clip, your own coding agents make it. <b>Your progress, milled into posts.</b></p>
+      <div class="ctas">
+        <a class="btn primary" href="https://github.com/OpenVibes/hookmill/releases/latest/download/Hookmill-android.apk">Get the Android app</a>
+        <a class="btn" href="https://github.com/OpenVibes/hookmill">View on GitHub</a>
+        <a class="btn ghost" href="#install">Install a server →</a>
+      </div>
+    </div>
+
+    <div class="mock" id="mock" aria-label="Live preview of the Hookmill web app">
+      <div class="mock-bar">
+        <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="mock-title"><img src="assets/icon.svg" width="14" height="14" alt="">Today</span>
+      </div>
+      <div class="mock-body">
+        <p class="m-kicker mono">Material · today</p>
+        <div class="hm-mat" id="mat"></div>
+        <div class="hm-gen"><span>Suggested posts</span><button class="hm-btn" id="gen" type="button">Generate ideas</button></div>
+        <div class="ideas" id="ideas"></div>
+        <div class="order" id="order">
+          <div>
+            <h4>Launch poster <span class="st" id="ost">queued</span></h4>
+            <div class="notes" id="notes"></div>
+          </div>
+          <div class="poster" id="poster" aria-hidden="true">
+            <svg viewBox="0 0 90 120"><rect width="90" height="120" fill="#161617"/><rect x="8" y="10" width="40" height="5" rx="1" fill="#EDE35B"/><rect x="8" y="20" width="62" height="3" rx="1" fill="#EDEDEA" opacity=".8"/><rect x="8" y="26" width="48" height="3" rx="1" fill="#EDEDEA" opacity=".8"/><rect x="8" y="42" width="74" height="54" rx="3" fill="#1D1D1F" stroke="#29292C"/><rect x="14" y="50" width="30" height="3" fill="#EDE35B"/><rect x="14" y="57" width="56" height="2" fill="#97979A"/><rect x="14" y="62" width="44" height="2" fill="#97979A"/><circle cx="68" cy="84" r="7" fill="#7BE0A6"/><rect x="8" y="104" width="30" height="3" rx="1" fill="#97979A"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="marquee" aria-label="Works with">
+  <div class="track">
+    <div class="row"><span>Daytrail</span><span>Codex</span><span>Claude Code</span><span>Ollama</span><span>FFmpeg</span><span>Remotion</span><span>Playwright</span><span>Pillow</span><span>Android share sheet</span><span>MCP</span><span>Linux</span><span>macOS</span></div>
+    <div class="row" aria-hidden="true"><span>Daytrail</span><span>Codex</span><span>Claude Code</span><span>Ollama</span><span>FFmpeg</span><span>Remotion</span><span>Playwright</span><span>Pillow</span><span>Android share sheet</span><span>MCP</span><span>Linux</span><span>macOS</span></div>
+  </div>
+</section>
+
+<section class="stats" aria-label="Numbers">
+  <div><b data-to="280">0</b><p>characters per part, counted the way the post box counts them: links as 23, most emoji as 2</p></div>
+  <div><b data-to="0">0</b><p>posts sent on its own. You press post, every time</p></div>
+  <div><b data-to="4">0</b><p>images or one video per draft, the same limits as the post itself</p></div>
+  <div><b data-to="2">0</b><p>coding agents that can take an order today: Codex and Claude Code</p></div>
+</section>
+
+<section class="features" id="features" aria-label="Features">
+  <p class="kicker mono">What you get</p>
+  <h2>The building is done. The posting shouldn’t take longer.</h2>
+  <p class="sub">Hookmill keeps everything you could post about in one place, suggests what to say, and gets the pictures made while you keep building.</p>
+  <div class="cards">
+    <article class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/></svg></div><h3>Material from wherever you work</h3><p>Pull each day’s story, builds and films from a Daytrail server, or add notes and uploads. Agents can drop material in over MCP.</p></article>
+    <article class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg></div><h3>Ideas in your own voice</h3><p>A local model on your server writes launch posts, progress notes and one-liners from your voice profile and the facts in your material, nothing invented.</p></article>
+    <article class="card"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8"/></svg></div><h3>Drafts with a real counter</h3><p>A live ring per part that counts like the post box does, threads you can reorder, attached media within the limits, and the last 20 revisions.</p></article>
+    <article class="card"><div class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 15l5-5 4 4 3-3 4 4"/></svg></div><h3>Orders your agents fill</h3><p>Ask for a poster, a banner or a 15 s clip. A runner on your machine hands the brief to Codex or Claude Code, and the files land back as assets.</p></article>
+    <article class="card"><div class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M12 7v7M9 11l3 3 3-3"/></svg></div><h3>Post from your phone</h3><p>The Android app shares the text and the media straight into the X app, one part at a time for threads. On the web, Post on X opens the post box.</p></article>
+    <article class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13 6l-2 12"/></svg></div><h3>Built for agents too</h3><p>An MCP server lets any agent read your voice, add material, write drafts and take orders. Every change is logged and can be undone.</p></article>
+  </div>
+</section>
+
+<section class="film" aria-label="Launch film" id="film">
+  <p class="kicker mono">One minute</p>
+  <h2>Watch a day turn into a post.</h2>
+  <video controls preload="none" playsinline poster="assets/Hookmill_demo_poster.jpg" width="1920" height="1080">
+    <source src="https://github.com/OpenVibes/hookmill/releases/latest/download/Hookmill_demo.mp4" type="video/mp4">
+  </video>
+</section>
+
+<section class="screens" id="screens" aria-label="Screens">
+  <p class="kicker mono">Screens</p>
+  <h2>From a quiet commit to a finished post.</h2>
+  <div class="tabs" role="tablist" aria-label="Screenshots">
+    <button role="tab" aria-selected="true" data-shot="today">Today</button>
+    <button role="tab" aria-selected="false" data-shot="draft">Draft</button>
+    <button role="tab" aria-selected="false" data-shot="order">Order</button>
+    <button role="tab" aria-selected="false" data-shot="assets">Assets</button>
+    <button role="tab" aria-selected="false" data-shot="voice">Voice</button>
+    <button role="tab" aria-selected="false" data-shot="drafts">Board</button>
+  </div>
+  <figure class="frame">
+    <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span class="mono">my-server:8930/app</span></div>
+    <img id="shot" src="assets/shots/today.webp" width="1800" height="1125" loading="lazy" alt="The Today page: the day's material with its story and a picture, and suggested posts with their angle, a media hint and Order it, Keep as draft and Dismiss.">
+  </figure>
+  <p class="note">Screenshots come from Hookmill’s built-in demo: made-up projects, material and posts.</p>
+</section>
+
+<section class="how" id="how" aria-label="How it works">
+  <p class="kicker mono">How it works</p>
+  <h2>Your agents do the making. You do the posting.</h2>
+  <div class="wire">
+    <div class="node"><b>What you made</b><span>Daytrail, notes, uploads, agents over MCP</span></div>
+    <div class="link" aria-hidden="true"><i></i></div>
+    <div class="node accent"><b>Hookmill server</b><span>FastAPI + SQLite, a local model via Ollama</span></div>
+    <div class="link" aria-hidden="true"><i></i></div>
+    <div class="node"><b>Runner + you</b><span>Codex or Claude Code make media; you post</span></div>
+  </div>
+  <div class="facts">
+    <div><h3>Nothing posts by itself</h3><p>There is no X login and no posting API. The web opens the post box with your text; the phone hands text and files to the share sheet.</p></div>
+    <div><h3>Agents run on your machine</h3><p>The runner starts the agent you already use, in its own folder per order, with a written brief and a time limit. Leases recover a crashed run.</p></div>
+    <div><h3>Your server, your network</h3><p>Ideas come from a model on your own GPU. It speaks plain HTTP, so keep it on Tailscale or WireGuard, closed to the internet.</p></div>
+  </div>
+</section>
+
+<section class="install" id="install" aria-label="Install">
+  <p class="kicker mono">Install</p>
+  <h2>Three steps to your first post.</h2>
+  <ol class="steps">
+    <li><h3>Run the server</h3><p>You need Docker with Compose v2.</p>
+      <div class="code"><pre><code>git clone https://github.com/OpenVibes/hookmill
+cd hookmill/server && docker compose up -d --build</code></pre><button class="copy" type="button">Copy</button></div>
+      <p>Open <code>http://&lt;server&gt;:8930/app/</code> and create the owner account.</p></li>
+    <li><h3>Add a runner</h3><p>On a machine where Codex or Claude Code is signed in, with a key from Settings → AI access:</p>
+      <div class="code"><pre><code>curl -fsS http://&lt;server&gt;:8930/runner.py -o ~/.local/bin/hookmill-runner
+chmod +x ~/.local/bin/hookmill-runner
+hookmill-runner login http://&lt;server&gt;:8930 --key hmk_…
+hookmill-runner install-service</code></pre><button class="copy" type="button">Copy</button></div></li>
+    <li><h3>Bring your material</h3><p>Add a Daytrail server under Sources, or write a note. Then press Generate ideas. Want to look first?</p>
+      <div class="code"><pre><code>pip install . && hookmill demo --port 8931</code></pre><button class="copy" type="button">Copy</button></div></li>
+  </ol>
+</section>
+
+<section class="final" aria-label="Get Hookmill">
+  <h2>Ship it. Then say so.</h2>
+  <div class="ctas">
+    <a class="btn dark" href="#install">Install a server</a>
+    <a class="btn outline" href="https://github.com/OpenVibes/hookmill">Star it on GitHub</a>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="brand"><img src="assets/icon.svg" width="22" height="22" alt=""><span>Hookmill</span></div>
+  <p>MIT licensed. Part of OpenVibes.</p>
+  <p class="small">X, Codex, Claude Code and the other tools named here belong to their owners; Hookmill isn’t affiliated with them.</p>
+  <a href="https://github.com/OpenVibes/hookmill">GitHub</a>
+</footer>
+<script src="app.js" defer></script>
+</body>
+</html>
