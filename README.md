@@ -34,7 +34,7 @@ Hookmill collects what you made, suggests what to say in your own voice, and kee
 - **From you and your agents.** Notes, uploads, and anything an agent adds over MCP. Hookmill works fine without Daytrail.
 
 **Ideas and drafts**
-- **Ideas in your voice.** A local model through Ollama (`qwen2.5:7b` by default) writes launch posts, progress notes, stats, one-liners and threads from your voice profile and the facts in your material. It isn't allowed to invent numbers or features. No model? Template ideas from the same material.
+- **Ideas in your voice.** A local model through Ollama (`qwen2.5:7b` by default) writes launch posts, progress notes, stats, one-liners and threads from your voice profile and the facts in your material. Each idea comes from one item, and one with a number, a name or a launch that isn't in it is thrown away. No model? Template ideas from the same material.
 - **A counter you can trust.** Per-part counts from the official `twitter-text` rules: links count 23, most emoji 2, 280 per part. Threads you can add to and reorder; up to 4 images or 1 video per draft.
 - **Revisions and undo.** The last 20 versions of each draft, and an activity log where every change by you or an agent can be undone.
 

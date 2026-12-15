@@ -138,24 +138,26 @@ def test_ai_model_fallback_and_keep(app, client):
     m = client.post(API + "/material", json={"title": "Pocket map", "text": "I printed 3 maps."}).json()
     client.patch(API + "/settings", json={"ai": True})
 
+    said = ["I printed 99 maps.", "I printed 3 maps with Cartomax.", "My launch: 3 maps.", "I printed 3 maps."]
+    seen = []
+
     def generate(r):
         body = json.loads(r.content)
-        assert (
-            body["keep_alive"] == "1m"
-            and "I printed 3 maps." in body["prompt"]
-            and "first person" in body["prompt"]
-        )
-        idea = dict(angle="stat", text="I printed 3 maps.", material_ids=[m["id"]])
-        return httpx.Response(
-            200, json={"response": json.dumps({"ideas": [idea, dict(idea, text="I printed 99 maps.")]})}
-        )
+        assert body["keep_alive"] == "1m" and "first person" in body["prompt"]
+        assert "I printed 3 maps." in body["prompt"] and "Never use hashtags" in body["prompt"]
+        assert body["options"]["num_ctx"] >= 4096 and body["format"]["required"][0] == "post"
+        idea = dict(post=said[min(len(seen), 3)] + " #maps", reason="A number", media_hint="card")
+        seen.append(1)
+        return httpx.Response(200, json={"response": json.dumps(idea)})
 
     app.state.ai.transport = httpx.MockTransport(generate)
     j = await_job(client, {"count": 2, "angle": "stat"})
     rows = client.get(API + "/suggestions").json()["suggestions"]
-    assert {r["model"] for r in rows} == {"template", "qwen2.5:7b"} and all(
-        "99" not in r["text"] for r in rows
-    )
+    # An invented number, name or launch is refused; the true one stays, without its hashtag.
+    assert [(r["model"], r["text"], r["material_ids"]) for r in rows] == [
+        ("qwen2.5:7b", "I printed 3 maps.", [m["id"]])
+    ]
+    assert len(seen) == 6
     s = j["suggestion_ids"][0]
     keep = API + f"/suggestions/{s}/keep"
     d = client.post(keep).json()
@@ -165,6 +167,43 @@ def test_ai_model_fallback_and_keep(app, client):
     assert not client.get(API + "/drafts").json()["drafts"]
     app.state.ai.transport = httpx.MockTransport(lambda r: httpx.Response(503))
     assert len(await_job(client, {})["suggestion_ids"]) == 6
+
+
+def test_long_notes_get_a_bigger_window_and_threads_keep_their_parts(app, client):
+    client.post(API + "/material", json={"title": "Atlas", "text": "Atlas folds a map. " * 1500})
+    client.patch(API + "/settings", json={"ai": True})
+    posts = ["Atlas folds a map.", "Folds a map, Atlas does."]
+
+    def generate(r):
+        body = json.loads(r.content)
+        assert len(body["prompt"]) // 3 < body["options"]["num_ctx"] <= 16384
+        return httpx.Response(200, json={"response": json.dumps(dict(posts=posts, reason="", media_hint="clip"))})
+
+    app.state.ai.transport = httpx.MockTransport(generate)
+    await_job(client, {"count": 1, "angle": "thread"})
+    s = client.get(API + "/suggestions").json()["suggestions"][0]
+    assert s["parts"] == posts and s["text"] == posts[0] and s["why"]
+
+
+def test_hollow_endings_are_cut():
+    from hookmill_server.ai import trim
+
+    kept = "Every store page is read again every 12 hours."
+    assert trim(kept + " This ensures you always see the latest price. Saves time!") == kept
+    assert trim("Saves a copy of every build you make.") == "Saves a copy of every build you make."
+
+
+def test_tool_text_is_not_material():
+    from hookmill_server.ai import worth_telling
+    from hookmill_server.content import unwrap
+
+    cut = "<ide_opened_file>The user opened the file /x/y.mp4 in the"
+    assert unwrap(cut) == "" and unwrap(cut + " IDE.</ide_opened_file> Fix the cover") == "Fix the cover"
+    assert unwrap("a <b>bold</b> x < y") == "a <b>bold</b> x < y"
+    row = lambda kind, title: dict(kind=kind, title=title, text=title)
+    note, day, prompt = row("note", "Maps"), row("day", "Monday"), row("session", "Say ready")
+    assert worth_telling([prompt, day, row("session", cut), note]) == [note, day]
+    assert worth_telling([row("session", cut), prompt]) == [prompt]
 
 
 def test_asset_validation(client, png):

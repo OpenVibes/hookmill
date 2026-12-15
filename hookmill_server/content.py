@@ -1,5 +1,6 @@
 """Editorial operations shared by REST, MCP and the runner."""
 
+import re
 import secrets
 from datetime import date, timedelta
 from urllib.parse import urlsplit
@@ -10,6 +11,14 @@ from .store import Store, choice, clean, day_value, local_day, now, today
 
 ANGLES = ("launch", "progress", "stat", "build-in-public", "one-liner", "thread", "behind-the-scenes")
 DRAFT_STATES = ("draft", "ready", "posted", "skipped")
+
+# Agent tools wrap what they add to a prompt in tags like <ide_opened_file>…</ide_opened_file>. HTML
+# tag names have no underscore or hyphen. A title cut short has no closing tag, so stop at the end too.
+WRAPPER = re.compile(r"<([a-z]+(?:[_-][a-z]+)+)\b[^>]*>.*?(?:</\1>|\Z)", re.S)
+
+
+def unwrap(text):
+    return WRAPPER.sub(" ", text).strip()
 
 
 class Content(Store):

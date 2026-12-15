@@ -12,6 +12,7 @@ from urllib.parse import urljoin, urlsplit
 import httpx
 from PIL import Image, ImageOps
 
+from .content import unwrap
 from .db import Invalid, Unavailable
 from .store import clean, day_value, now, today
 
@@ -187,7 +188,8 @@ def items(d):
         for entry in d.get(group) or []:
             if not isinstance(entry, dict):
                 continue
-            title = str(entry.get(title_key) or kind.capitalize())
+            # A session's title is its first prompt, which can be all text an editor or browser added.
+            title = unwrap(str(entry.get(title_key) or "")) or kind.capitalize()
             project = str(entry.get("project") or (title if kind == "project" else ""))
             meta = dict(entry.get("meta") or {}) if isinstance(entry.get("meta"), dict) else {}
             for key in (
@@ -217,7 +219,7 @@ def items(d):
                 day=day,
                 kind=kind,
                 title=title,
-                text=str(entry.get(text_key) or title),
+                text=unwrap(str(entry.get(text_key) or "")) or title,
                 project=project,
                 meta=meta,
                 ref=kind + ":" + identity,
