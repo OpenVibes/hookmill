@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://openvibes.github.io/hookmill/"><b>Website</b></a> ·
+  <a href="https://hookmill.servewell.site/"><b>Website</b></a> ·
   <a href="https://github.com/OpenVibes/hookmill/releases/latest">Download</a> ·
   <a href="https://github.com/OpenVibes/hookmill/releases/latest/download/Hookmill_demo.mp4">Watch the film</a> ·
   <a href="#run-it">Run it</a> ·
