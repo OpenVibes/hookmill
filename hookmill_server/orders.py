@@ -169,7 +169,8 @@ class Mill(Content):
             if r["status"] == "cancelled":
                 return dict(cancel=True, lease_until=None)
             expires = time.time() + 120
-            self.put("orders", dict(status="working", _expiry=expires, lease_until=iso(expires)), id)
+            row = dict(status="working", _expiry=expires, lease_until=iso(expires))
+            self.put("orders", row, id, touch=r["status"] == "taken")  # holding on to it changes nothing
             self.heartbeat(r["runner"], r["_agents"])
         if r["status"] == "taken":
             self.event("order.working", id)

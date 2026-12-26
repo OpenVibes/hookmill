@@ -2,9 +2,10 @@ import asyncio
 import json
 import tempfile
 import time
+from typing import Annotated
 
 from cryptography.fernet import InvalidToken
-from fastapi import APIRouter, File, Form, Request, UploadFile
+from fastapi import APIRouter, File, Form, Query, Request, UploadFile
 from fastapi.responses import FileResponse, StreamingResponse
 from starlette.concurrency import run_in_threadpool
 
@@ -28,6 +29,8 @@ from .models import (
 from .store import clean
 
 router = APIRouter(prefix="/api/v1")
+# A time range, in the words of docs/CHANGES.md.
+From = Annotated[str, Query(alias="from")]
 
 
 def mill(r):
@@ -92,17 +95,25 @@ def runners(r: Request):
 
 
 @router.get("/activity")
-def activity(r: Request):
-    return {"activity": reader(r).activity()}
+def activity(r: Request, from_: From = "", to: str = ""):
+    return {"activity": reader(r).activity(from_, to)}
+
+
+@router.get("/changes")
+def changes(
+    r: Request, from_: From = "", to: str = "", kinds: str = "", actor: str = "", limit: int = 50, cursor: str = ""
+):
+    """What was made, changed or deleted, newest first: docs/CHANGES.md."""
+    return reader(r).changes(from_, to, kinds, actor, limit, cursor)
 
 
 @router.post("/activity/{id}/undo")
 def undo(id: int, r: Request):
-    need_full(r)
+    actor = need_full(r).actor
     row = mill(r).db.one("SELECT action FROM activity WHERE id=?", (id,))
     if row and row["action"].startswith("source."):
         need_owner(r)
-    mill(r).undo(id)
+    mill(r).undo(id, actor)
     return {"ok": True}
 
 
@@ -136,7 +147,7 @@ def material(r: Request):
     filters = {
         k: v
         for k, v in r.query_params.items()
-        if k in ("kind", "source_id", "day", "from", "to", "project", "q")
+        if k in ("kind", "source_id", "day", "from", "to", "by", "project", "q")
     }
     return {"material": reader(r).listing("material", **filters)}
 
@@ -170,8 +181,11 @@ def material_thumb(id: int, r: Request):
 
 
 @router.get("/suggestions")
-def suggestions(r: Request, day: str = "", status: str = ""):
-    return {"suggestions": reader(r).listing("suggestions", day=day, status=status)}
+def suggestions(
+    r: Request, day: str = "", status: str = "", from_: From = "", to: str = "", by: str = ""
+):
+    when = {"from": from_, "to": to, "by": by}
+    return {"suggestions": reader(r).listing("suggestions", when, day=day, status=status)}
 
 
 @router.post("/suggestions/generate", status_code=202)
@@ -197,8 +211,8 @@ def dismiss(id: int, r: Request):
 
 
 @router.get("/drafts")
-def drafts(r: Request, status: str = ""):
-    return {"drafts": reader(r).listing("drafts", status=status)}
+def drafts(r: Request, status: str = "", from_: From = "", to: str = "", by: str = ""):
+    return {"drafts": reader(r).listing("drafts", {"from": from_, "to": to, "by": by}, status=status)}
 
 
 @router.get("/drafts/{id}")
@@ -223,8 +237,11 @@ def restore(id: int, body: Index, r: Request):
 
 
 @router.get("/assets")
-def list_assets(r: Request, kind: str = "", order_id: int | None = None):
-    return {"assets": reader(r).listing("assets", kind=kind, order_id=order_id)}
+def list_assets(
+    r: Request, kind: str = "", order_id: int | None = None, from_: From = "", to: str = "", by: str = ""
+):
+    when = {"from": from_, "to": to, "by": by}
+    return {"assets": reader(r).listing("assets", when, kind=kind, order_id=order_id)}
 
 
 @router.get("/assets/{id}")
@@ -279,13 +296,14 @@ def thumb(id: int, r: Request, sig: str = ""):
 
 
 @router.get("/orders")
-def orders(r: Request, status: str = ""):
-    return {"orders": reader(r).listing("orders", status=status)}
+def orders(r: Request, status: str = "", from_: From = "", to: str = "", by: str = ""):
+    return {"orders": reader(r).listing("orders", {"from": from_, "to": to, "by": by}, status=status)}
 
 
 @router.get("/orders/{id}")
 def order(id: int, r: Request):
-    return clean(reader(r).get("orders", id))
+    s = reader(r)
+    return s.public("orders", s.get("orders", id))
 
 
 @router.post("/orders")

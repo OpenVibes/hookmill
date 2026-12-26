@@ -16,10 +16,12 @@ class Settings:
     max_upload_mb: int = 300
     run_background: bool = True
     demo: bool = False
+    notify_url: str = ""
+    notify_key: str = ""
 
     @classmethod
     def from_env(cls):
-        st = cls()
+        st = cls(notify_url=os.getenv("NOTIFY_URL", ""), notify_key=os.getenv("NOTIFY_KEY", ""))
         for name in (
             "data",
             "bind",

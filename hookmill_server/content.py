@@ -5,12 +5,14 @@ import secrets
 from datetime import date, timedelta
 from urllib.parse import urlsplit
 
+from . import timewords
 from .counter import counts
-from .db import Invalid
-from .store import Store, choice, clean, day_value, local_day, now, today
+from .db import Invalid, iso
+from .store import Store, _zone, choice, clean, day_value, local_day, now, today
 
 ANGLES = ("launch", "progress", "stat", "build-in-public", "one-liner", "thread", "behind-the-scenes")
 DRAFT_STATES = ("draft", "ready", "posted", "skipped")
+TIMED = ("material", "suggestions", "drafts", "orders", "assets")  # what answers with its times
 
 # Agent tools wrap what they add to a prompt in tags like <ide_opened_file>…</ide_opened_file>. HTML
 # tag names have no underscore or hyphen. A title cut short has no closing tag, so stop at the end too.
@@ -21,9 +23,22 @@ def unwrap(text):
     return WRAPPER.sub(" ", text).strip()
 
 
+def day_span(first, last):
+    """`from` and `to` of the material, which go by its day. Dates as ever, and the words of docs/CHANGES.md."""
+    try:
+        return first and day_value(first), last and day_value(last)
+    except Invalid:
+        start, end = timewords.span(first, last, _zone())
+        return start and local_day(iso(start)), end and local_day(iso(end - 1))
+
+
 class Content(Store):
-    def public(self, table, row):
+    def public(self, table, row, times=None):
         data = clean(row)
+        if table in TIMED:
+            made, changed = times or self.times(table, row["id"]).get(row["id"], (None, None))
+            data.setdefault("created_at", iso(made))
+            data["updated_at"] = iso(changed) or data["created_at"]
         if table == "drafts":
             data["chars"] = counts(data["parts"] or [data["text"]])
             data["over"] = [n > 280 for n in data["chars"]]
@@ -36,8 +51,24 @@ class Content(Store):
             data["url"] = f"/api/v1/assets/{data['id']}/download"
         return data
 
-    def listing(self, table, **filters):
-        rows = self.rows(table)
+    def listing(self, table, when=None, **filters):
+        """`when` is a time range (from, to, by) on when records were made or changed. The material's own `from` and
+        `to` have always been about its day; `by` turns them into such a range too."""
+        rows, times = self.rows(table), self.times(table)
+        by = filters.pop("by", None)
+        if by:
+            when = {"by": by} | {k: filters.pop(k) for k in ("from", "to") if k in filters}
+        elif filters.get("from") or filters.get("to"):
+            filters["from"], filters["to"] = day_span(filters.get("from"), filters.get("to"))
+        if when and any(when.values()):
+            timewords.within(None, None, when.get("by"))  # says what `by` can be
+            start, end = timewords.span(when.get("from"), when.get("to"), _zone())
+            which = 1 if (when.get("by") or "").strip().lower() == "updated" else 0
+            if start is not None or end is not None:
+                at = {i: t[which] for i, t in times.items()}
+                rows = [r for r in rows if at.get(r["id"]) is not None]
+                rows = [r for r in rows if start is None or at[r["id"]] >= start]
+                rows = [r for r in rows if end is None or at[r["id"]] < end]
         for k, v in filters.items():
             if v is None or v == "":
                 continue
@@ -49,7 +80,7 @@ class Content(Store):
                 rows = [r for r in rows if v.casefold() in (r["title"] + " " + r["text"]).casefold()]
             else:
                 rows = [r for r in rows if str(r.get(k)) == str(v)]
-        return [self.public(table, r) for r in rows]
+        return [self.public(table, r, times.get(r["id"])) for r in rows]
 
     def material(self, actor, title, text, day=None, project="", kind="note", asset_ids=None):
         if not title.strip():

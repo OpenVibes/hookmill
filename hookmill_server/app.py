@@ -32,6 +32,7 @@ from .orders import Mill
 from .routes_auth import router as auth_router
 from .routes_mill import router as mill_router
 from .sources import Sources
+from .timewords import BadTime
 
 WEB = Path(__file__).parent / "web"
 HTML_CSP = (
@@ -101,6 +102,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             from .demo import tick  # noqa: PLC0415
 
             tasks.append(asyncio.create_task(tick(a)))
+        mill.notifier.start()
         async with AsyncExitStack() as stack:
             for srv in a.state.mcp.values():
                 await stack.enter_async_context(srv.session_manager.run())
@@ -111,6 +113,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             with suppress(asyncio.CancelledError):
                 await t
         await asyncio.to_thread(ai.pool.shutdown, wait=True)
+        await asyncio.to_thread(mill.notifier.stop)
 
     app = FastAPI(
         title="Hookmill",
@@ -146,6 +149,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.exception_handler(MillError)
     async def _err(_: Request, e: MillError) -> JSONResponse:
         return JSONResponse({"detail": e.detail}, status_code=e.status)
+
+    @app.exception_handler(BadTime)
+    async def _bad_time(_: Request, e: BadTime) -> JSONResponse:
+        return JSONResponse({"detail": str(e)}, status_code=400)
 
     @app.exception_handler(RequestValidationError)
     async def _invalid(_: Request, e: RequestValidationError) -> JSONResponse:

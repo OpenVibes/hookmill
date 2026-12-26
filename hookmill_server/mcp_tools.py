@@ -16,7 +16,23 @@ from starlette.responses import JSONResponse
 
 from .assets import filename
 from .db import Actor, Conflict, Forbidden, Invalid
+from .mcp_from import RANGE_SENTENCE, By, From, To
 from .models import DraftInput, Generate, Input, MaterialInput
+
+
+class Range(Input):
+    from_: From = Field("", alias="from")
+    to: To = ""
+    by: By = ""
+
+
+class ChangesFilter(Input):
+    from_: From = Field("", alias="from")
+    to: To = ""
+    kinds: list[str] = Field(default_factory=list, description='For example ["draft"], ["order.failed"].')
+    actor: str = Field("", description="me, agent, app, or a name.")
+    limit: int = Field(50, description="How many, at most 200.")
+    cursor: str = Field("", description="next_cursor of the last answer, for the next page.")
 
 
 class MaterialFilter(Input):
@@ -25,9 +41,12 @@ class MaterialFilter(Input):
     to: str | None = None
     kind: str | None = None
     q: str | None = None
+    by: str | None = Field(
+        None, description="from and to go by the material's day; created or updated makes them its own times."
+    )
 
 
-class Status(Input):
+class Status(Range):
     status: str | None = None
 
 
@@ -35,7 +54,11 @@ class Suggestions(Status):
     day: str | None = None
 
 
-class AssetFilter(Input):
+class Which(Input):
+    id: int
+
+
+class AssetFilter(Range):
     kind: str | None = None
     order_id: int | None = None
 
@@ -92,7 +115,19 @@ READ = {
     "list_suggestions": Suggestions,
     "list_drafts": Status,
     "list_assets": AssetFilter,
+    "list_orders": Status,
+    "get_order": Which,
+    "changes": ChangesFilter,
 }
+ABOUT = {
+    "changes": "What happened in a time range, newest first: material, ideas, drafts, media, orders and sources that "
+    "were made, changed or finished, and who did it.",
+}
+
+
+def split(kw):
+    """A tool's time range, and its other arguments."""
+    return {k: kw.pop(k) for k in ("from", "to", "by") if k in kw}, kw
 WRITE = {
     "add_material": MaterialInput,
     "suggest_posts": Generate,
@@ -149,13 +184,26 @@ class Tools:
         return dict(material=self.s.listing("material", **kw))
 
     def list_suggestions(self, c, **kw):
-        return dict(suggestions=self.s.listing("suggestions", **kw))
+        when, kw = split(kw)
+        return dict(suggestions=self.s.listing("suggestions", when, **kw))
 
     def list_drafts(self, c, **kw):
-        return dict(drafts=self.s.listing("drafts", **kw))
+        when, kw = split(kw)
+        return dict(drafts=self.s.listing("drafts", when, **kw))
 
     def list_assets(self, c, **kw):
-        return dict(assets=self.s.listing("assets", **kw))
+        when, kw = split(kw)
+        return dict(assets=self.s.listing("assets", when, **kw))
+
+    def list_orders(self, c, **kw):
+        when, kw = split(kw)
+        return dict(orders=self.s.listing("orders", when, **kw))
+
+    def get_order(self, c, id):
+        return self.s.public("orders", self.s.get("orders", id))
+
+    def changes(self, c, to=None, kinds=None, actor=None, limit=50, cursor=None, **kw):
+        return self.s.changes(kw.get("from"), to, kinds, actor, limit, cursor)
 
     def add_material(self, c, **kw):
         return self.s.material(c.actor, kind="agent", **kw)
@@ -217,7 +265,7 @@ class Tools:
 def server(tools, scope):
     m = FastMCP(
         "Hookmill",
-        instructions="Read the voice and material first. Drafts and media are for owner review.",
+        instructions="Read the voice and material first. Drafts and media are for owner review. " + RANGE_SENTENCE,
         stateless_http=True,
         streamable_http_path="/",
         transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False),
@@ -229,7 +277,7 @@ def server(tools, scope):
         return [
             types.Tool(
                 name=name,
-                description=name.replace("_", " ").capitalize() + " in the Hookmill workspace.",
+                description=ABOUT.get(name) or name.replace("_", " ").capitalize() + " in the Hookmill workspace.",
                 inputSchema=cls.model_json_schema(),
             )
             for name, cls in models.items()

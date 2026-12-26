@@ -25,10 +25,13 @@ Public routes are marked P. All other GETs require a session or full/read key. M
     Note {at:timestamp,text:s}
     Asset {id:i,kind:image|video|audio|text|file,name:s,mime:s,size:i,width:i|null,height:i|null,duration:n|null,sha256:s,thumb:s|null,url:s,source:order|upload|material,order_id:i|null,created_at:timestamp}
     Activity {id:i,at:timestamp,who:s,via:s,action:s,target:s,can_undo:b,undone:b}
+    Change {id:i,at:timestamp with offset,kind:s,object:s,title:s,actor:{type:me|agent|app,name:s,via:web|api|mcp|system},summary:s,can_undo:b,undone:b}
     Job {id:i,status:queued|working|done|failed,suggestion_ids:i[],error:s}
     Runner {name:s,agents:s[],last_seen:timestamp}
     Settings {ai:b,model:s}
     OK {ok:b}
+
+Since 0.1.1 lists and GET /{type}/{id} of material, suggestions, drafts, orders and assets also carry created_at and updated_at (timestamp|null). A `when` is a date, a date-time or words such as yesterday and last 7 days, and `by` is created (default) or updated: docs/CHANGES.md. Without from, to and by every answer is the one it was. The from and to of material go by its day, unless by is given.
 
 Asset and thumbnail URLs are server-relative. Storage paths and encrypted source keys are internal. For a single post parts=[] and text holds the content. For a thread parts is the entire ordered thread including its first post, and text mirrors parts[0]. chars and over are arrays parallel to the effective parts ([text] for a single). The limit is 280 per part. Drafts may be over the limit while editing. Attach at most four images or one video across the draft. Revision indexes start at zero, oldest first. Count material use by linked drafts.
 
@@ -54,7 +57,8 @@ Asset and thumbnail URLs are server-relative. Storage paths and encrypted source
     GET /settings -> Settings
     PATCH /settings {ai?:b,model?:s} -> Settings
     GET /runners -> {runners:Runner[]}
-    GET /activity -> {activity:Activity[]}
+    GET /activity?from=when&to=when -> {activity:Activity[]}
+    GET /changes?from=when&to=when&kinds=s&actor=s&limit=i&cursor=s -> {changes:Change[],next_cursor:s|null}
     POST /activity/{id}/undo {} -> OK
 
 Today defaults to the server's current UTC day. Drafts match planned, posted or created day. Orders match creation day. Calendar includes planned and posted dates. Streak counts consecutive posting days ending today or yesterday. Runners appear for ten minutes after last contact.
@@ -66,11 +70,11 @@ Today defaults to the server's current UTC day. Drafts match planned, posted or 
     PATCH /sources/{id} {name?:s,url?:s,key?:s,enabled?:b} -> Source
     POST /sources/{id}/test {} -> {ok:b,days:i}
     POST /sources/{id}/sync {} -> {source:Source,count:i}
-    GET /material?source_id=i&kind=s&day=date&from=date&to=date&project=s&q=s -> {material:Material[]}
+    GET /material?source_id=i&kind=s&day=date&from=when&to=when&by=s&project=s&q=s -> {material:Material[]}
     POST /material {title:s,text:s,day?:date,project?:s} -> Material
     POST /material/upload multipart(file,day?:date,title?:s,project?:s) -> Material
     GET /material/{id}/thumb -> image bytes
-    GET /suggestions?day=date&status=s -> {suggestions:Suggestion[]}
+    GET /suggestions?day=date&status=s&from=when&to=when&by=s -> {suggestions:Suggestion[]}
     POST /suggestions/generate {day?:date,from?:date,to?:date,count?:i,angle?:Angle} -> Job (202)
     GET /suggestions/jobs/{id} -> Job
     POST /suggestions/{id}/keep {} -> Draft
@@ -80,19 +84,19 @@ Choose day or an inclusive from/to pair, default today, count 1–20 (default 6)
 
 ## Drafts, media and orders
 
-    GET /drafts?status=s -> {drafts:Draft[]}
+    GET /drafts?status=s&from=when&to=when&by=s -> {drafts:Draft[]}
     GET /drafts/{id} -> Draft
     POST /drafts DraftInput -> Draft
     PATCH /drafts/{id} Partial<DraftInput> -> Draft
     POST /drafts/{id}/restore {index:i} -> Draft
     DraftInput {text?:s,parts?:s[],asset_ids?:i[],material_ids?:i[],status?:s,planned_for?:date|null,posted_url?:s,notes?:s}
-    GET /assets?kind=s&order_id=i -> {assets:Asset[]}
+    GET /assets?kind=s&order_id=i&from=when&to=when&by=s -> {assets:Asset[]}
     GET /assets/{id} -> Asset
     POST /assets multipart(file) -> Asset
     GET /assets/{id}/download -> bytes (session, key or query sig=s)
     GET /assets/{id}/thumb -> image bytes (session, key or query sig=s)
     GET /assets/{id}/signed -> {url:s,expires_at:timestamp}
-    GET /orders?status=s -> {orders:Order[]}
+    GET /orders?status=s&from=when&to=when&by=s -> {orders:Order[]}
     GET /orders/{id} -> Order
     POST /orders {kind:Kind,title:s,brief:s,material_ids?:i[],spec?:Spec,agent?:Agent,draft_id?:i} -> Order
     POST /orders/{id}/cancel {} -> Order
@@ -123,4 +127,4 @@ Runner needs a full API key. All operations after claim also send X-Hookmill-Lea
 
 SSE sends default message frames containing JSON {type:s,id:i}. Types: order.queued, order.taken, order.working, order.note, order.output, order.done, order.failed, order.cancelled, suggestions.generated, draft.changed, material.changed, asset.created, voice.changed, source.changed, activity.undo. ID identifies the changed resource (job ID for generation). Clients refetch on reconnect; no replay cursor.
 
-MCP tools return the REST result objects. Read keys expose overview() -> {orders:Order[],drafts:Draft[],suggestions:Suggestion[],sources:Source[]}, get_voice(), get_material(day?,from?,to?,kind?,q?), list_suggestions(day?,status?), list_drafts(status?), list_assets(kind?,order_id?). Full keys additionally expose add_material(title,text,day?,project?) (kind agent), suggest_posts(day?,from?,to?,count?,angle?) -> Job, create_draft(text,parts?,material_ids?,asset_ids?), update_draft(id, optional DraftInput fields), queue_order(kind,title,brief,material_ids?,size?,seconds?,agent?), next_order(agents?), order_note(id,text), finish_order(id,summary,draft_text?), start_upload(name,order_id?) -> {token:s,url:s,curl:s}, finish_upload(token) -> Asset. Parameters have the corresponding REST field types. Upload capability lasts 10 min and belongs to the initiating key. Order-scoped MCP tools use the claim held by that key. Notes extend that claim. Use a separate key for each independent MCP worker.
+MCP tools return the REST result objects. Read keys expose overview() -> {orders:Order[],drafts:Draft[],suggestions:Suggestion[],sources:Source[]}, get_voice(), get_material(day?,from?,to?,by?,kind?,q?), list_suggestions(day?,status?), list_drafts(status?), list_assets(kind?,order_id?), and since 0.1.1 list_orders(status?), get_order(id) and changes(from?,to?,kinds?,actor?,limit?,cursor?) -> {changes:Change[],next_cursor}. All four lists also take from?, to? and by?. Full keys additionally expose add_material(title,text,day?,project?) (kind agent), suggest_posts(day?,from?,to?,count?,angle?) -> Job, create_draft(text,parts?,material_ids?,asset_ids?), update_draft(id, optional DraftInput fields), queue_order(kind,title,brief,material_ids?,size?,seconds?,agent?), next_order(agents?), order_note(id,text), finish_order(id,summary,draft_text?), start_upload(name,order_id?) -> {token:s,url:s,curl:s}, finish_upload(token) -> Asset. Parameters have the corresponding REST field types. Upload capability lasts 10 min and belongs to the initiating key. Order-scoped MCP tools use the claim held by that key. Notes extend that claim. Use a separate key for each independent MCP worker.

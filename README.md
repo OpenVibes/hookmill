@@ -113,7 +113,8 @@ Set in `server/.env` (see `server/.env.example`):
 | `HOOKMILL_DATA` | `/data` | Database, media and the encryption key |
 | `HOOKMILL_PORT` / `HOOKMILL_BIND` | `8930` / `0.0.0.0` | Where it listens |
 | `HOOKMILL_REGISTRATION` | `closed` | `open` lets others register after the owner |
-| `HOOKMILL_TZ` | `UTC` | The time zone your days follow, e.g. `Europe/Berlin` |
+| `HOOKMILL_TZ` | `UTC` | The time zone your days follow, and what `today` means in a time range, e.g. `Europe/Berlin` |
+| `NOTIFY_URL`, `NOTIFY_KEY` | *(empty)* | Where alerts about changes go, and the key for it; empty = off |
 | `HOOKMILL_AI` | `on` | Ideas through Ollama; off gives template ideas |
 | `HOOKMILL_OLLAMA` | `http://127.0.0.1:11434` | Ollama address |
 | `HOOKMILL_MODEL` | `qwen2.5:7b` | Model for ideas (changeable in Settings) |
@@ -130,7 +131,13 @@ Hookmill speaks MCP (streamable HTTP) at `/mcp` with a `hmk_` key. **Settings â†
 claude mcp add --transport http hookmill http://<server>:8930/mcp --header "Authorization: Bearer hmk_..."
 ```
 
-Tools: `overview`, `get_voice`, `get_material`, `add_material`, `suggest_posts`, `list_suggestions`, `list_drafts`, `create_draft`, `update_draft`, `queue_order`, `next_order`, `order_note`, `finish_order`, `list_assets`, `start_upload`, `finish_upload`. So an agent can draft a post about what it just finished, or work through orders itself without the runner. The full API and the runner protocol are in [CONTRACT.md](CONTRACT.md).
+Tools: `overview`, `get_voice`, `get_material`, `add_material`, `suggest_posts`, `list_suggestions`, `list_drafts`, `create_draft`, `update_draft`, `queue_order`, `next_order`, `order_note`, `finish_order`, `list_assets`, `list_orders`, `get_order`, `changes`, `start_upload`, `finish_upload`. So an agent can draft a post about what it just finished, or work through orders itself without the runner. The full API and the runner protocol are in [CONTRACT.md](CONTRACT.md).
+
+### What happened, and alerts
+
+Drafts, ideas, orders, media and material take a time range, in the API and over MCP: `from`, `to` (a date, a time, or words such as `yesterday` and `last 7 days`) and `by=created|updated`. `changes` (`GET /api/v1/changes`) tells what you, your agents and Hookmill itself made, changed or finished in that range. A runner's progress notes and a sync that brought nothing are not changes. The rules are in [docs/CHANGES.md](docs/CHANGES.md).
+
+With `NOTIFY_URL` and `NOTIFY_KEY` set, Hookmill posts an alert for each change to that address (`POST /api/v1/alerts`); without them it sends nothing. `hookmill.order.created` needs an agent when you queued the order yourself. An order an agent queued is for information, and so are all others: `order.done`, `.failed`, `.requeued`, `.cancelled`, `draft.created`, `.updated`, `.deleted`, `suggestion.created`, `.dismissed`, `material.created`, `asset.created`, `source.created`, `.updated`, `.synced`, `.failed`, `voice.updated` and `settings.updated`. A runner taking an order and uploading its files sends none: the order tells when it is done.
 
 ## How it works
 

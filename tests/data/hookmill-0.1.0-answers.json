@@ -1,0 +1,2409 @@
+{
+ "now": 1796118600.0,
+ "ids": {
+  "m1": 1,
+  "m2": 2,
+  "d1": 1,
+  "d2": 2,
+  "d3": 4,
+  "a1": 1,
+  "o1": 1,
+  "o2": 2,
+  "o3": 3,
+  "o4": 4,
+  "src": 2
+ },
+ "rest": {
+  "/today?day=2026-12-01": {
+   "day": "2026-12-01",
+   "material": [
+    {
+     "day": "2026-12-01",
+     "kind": "commit",
+     "title": "Water less",
+     "text": "Water less",
+     "project": "",
+     "meta": {},
+     "ref": "commit:c1",
+     "source_id": 2,
+     "used_count": 0,
+     "asset_ids": [],
+     "thumb": null,
+     "id": 6
+    },
+    {
+     "day": "2026-12-01",
+     "kind": "project",
+     "title": "Moss",
+     "text": "Two trays",
+     "project": "Moss",
+     "meta": {},
+     "ref": "project:1",
+     "source_id": 2,
+     "used_count": 0,
+     "asset_ids": [],
+     "thumb": null,
+     "id": 5
+    },
+    {
+     "day": "2026-12-01",
+     "kind": "day",
+     "title": "A green day",
+     "text": "Moss grew",
+     "meta": {
+      "stats": {}
+     },
+     "ref": "day:2026-12-01",
+     "project": "",
+     "source_id": 2,
+     "used_count": 0,
+     "asset_ids": [],
+     "thumb": null,
+     "id": 4
+    },
+    {
+     "source_id": 1,
+     "ref": "120e566f28a76cd90cd011f0",
+     "day": "2026-12-01",
+     "kind": "upload",
+     "title": "Lamp photo",
+     "text": "",
+     "meta": {},
+     "project": "",
+     "thumb": "/api/v1/assets/2/thumb",
+     "asset_ids": [
+      2
+     ],
+     "used_count": 0,
+     "id": 3
+    },
+    {
+     "source_id": 1,
+     "ref": "a27291a1c624f01696f5ab5a",
+     "day": "2026-12-01",
+     "kind": "note",
+     "title": "Water diary",
+     "text": "Seven ml a day",
+     "meta": {},
+     "project": "",
+     "thumb": null,
+     "asset_ids": [],
+     "used_count": 1,
+     "id": 2
+    }
+   ],
+   "suggestions": [
+    {
+     "angle": "stat",
+     "text": "In my notes: Seven ml a day",
+     "parts": [],
+     "material_ids": [
+      2
+     ],
+     "why": "Drawn from Water diary.",
+     "media_hint": "card",
+     "score": 0.65,
+     "day": "2026-12-01",
+     "status": "dismissed",
+     "model": "template",
+     "created_at": "2026-12-01T05:00:00Z",
+     "id": 3
+    },
+    {
+     "angle": "progress",
+     "text": "Today's progress: Seven ml a day",
+     "parts": [],
+     "material_ids": [
+      2
+     ],
+     "why": "Drawn from Water diary.",
+     "media_hint": "poster",
+     "score": 0.65,
+     "day": "2026-12-01",
+     "status": "kept",
+     "model": "template",
+     "created_at": "2026-12-01T05:00:00Z",
+     "id": 2
+    },
+    {
+     "angle": "launch",
+     "text": "From the workbench: Seven ml a day",
+     "parts": [],
+     "material_ids": [
+      2
+     ],
+     "why": "Drawn from Water diary.",
+     "media_hint": "banner",
+     "score": 0.65,
+     "day": "2026-12-01",
+     "status": "new",
+     "model": "template",
+     "created_at": "2026-12-01T05:00:00Z",
+     "id": 1
+    }
+   ],
+   "drafts": [
+    {
+     "text": "Moss, on paper.",
+     "parts": [],
+     "status": "draft",
+     "asset_ids": [
+      3
+     ],
+     "material_ids": [],
+     "suggestion_id": null,
+     "order_id": 1,
+     "planned_for": null,
+     "posted_at": null,
+     "posted_url": "",
+     "notes": "",
+     "revisions": [],
+     "created_at": "2026-12-01T07:03:00Z",
+     "id": 3,
+     "chars": [
+      15
+     ],
+     "over": [
+      false
+     ]
+    },
+    {
+     "text": "Moss likes a dim room.",
+     "parts": [],
+     "status": "ready",
+     "asset_ids": [
+      1
+     ],
+     "material_ids": [
+      1
+     ],
+     "suggestion_id": null,
+     "order_id": null,
+     "planned_for": "2026-12-03",
+     "posted_at": null,
+     "posted_url": "",
+     "notes": "",
+     "revisions": [
+      {
+       "text": "Moss likes a dim room.",
+       "parts": [],
+       "at": "2026-12-01T05:40:00Z"
+      },
+      {
+       "text": "Moss likes a dim, damp room.",
+       "parts": [],
+       "at": "2026-12-01T06:00:00Z"
+      }
+     ],
+     "created_at": "2026-12-01T05:30:00Z",
+     "id": 2,
+     "chars": [
+      22
+     ],
+     "over": [
+      false
+     ]
+    },
+    {
+     "text": "Today's progress: Seven ml a day",
+     "parts": [],
+     "status": "posted",
+     "asset_ids": [],
+     "material_ids": [
+      2
+     ],
+     "suggestion_id": 2,
+     "order_id": null,
+     "planned_for": null,
+     "posted_at": "2026-12-01T09:20:00Z",
+     "posted_url": "https://example.com/post/1",
+     "notes": "",
+     "revisions": [],
+     "created_at": "2026-12-01T05:20:00Z",
+     "id": 1,
+     "chars": [
+      32
+     ],
+     "over": [
+      false
+     ]
+    }
+   ],
+   "orders": [
+    {
+     "kind": "banner",
+     "title": "Slow banner",
+     "brief": "Keep it green.",
+     "material_ids": [],
+     "spec": {
+      "size": "x-post",
+      "width": 1600,
+      "height": 900
+     },
+     "agent": "any",
+     "status": "queued",
+     "runner": "",
+     "lease_until": null,
+     "attempts": 1,
+     "notes": [],
+     "outputs": [],
+     "draft_id": null,
+     "created_at": "2026-12-01T07:44:00Z",
+     "finished_at": null,
+     "summary": "",
+     "error": "",
+     "id": 4
+    },
+    {
+     "kind": "poster",
+     "title": "Never mind",
+     "brief": "Keep it green.",
+     "material_ids": [],
+     "spec": {
+      "size": "x-post",
+      "width": 1600,
+      "height": 900
+     },
+     "agent": "any",
+     "status": "cancelled",
+     "runner": "",
+     "lease_until": null,
+     "attempts": 0,
+     "notes": [],
+     "outputs": [],
+     "draft_id": null,
+     "created_at": "2026-12-01T07:24:00Z",
+     "finished_at": "2026-12-01T07:34:00Z",
+     "summary": "",
+     "error": "",
+     "id": 3
+    },
+    {
+     "kind": "clip",
+     "title": "Water clip",
+     "brief": "Keep it green.",
+     "material_ids": [],
+     "spec": {
+      "size": "x-post",
+      "width": 1600,
+      "height": 900
+     },
+     "agent": "any",
+     "status": "failed",
+     "runner": "studio",
+     "lease_until": null,
+     "attempts": 1,
+     "notes": [],
+     "outputs": [],
+     "draft_id": null,
+     "created_at": "2026-12-01T07:13:00Z",
+     "finished_at": "2026-12-01T07:14:00Z",
+     "summary": "",
+     "error": "Render interrupted.",
+     "id": 2
+    },
+    {
+     "kind": "poster",
+     "title": "Moss poster",
+     "brief": "Keep it green.",
+     "material_ids": [],
+     "spec": {
+      "size": "x-post",
+      "width": 1600,
+      "height": 900
+     },
+     "agent": "any",
+     "status": "done",
+     "runner": "studio",
+     "lease_until": null,
+     "attempts": 1,
+     "notes": [
+      {
+       "at": "2026-12-01T07:02:00Z",
+       "text": "Mixing greens"
+      }
+     ],
+     "outputs": [
+      3
+     ],
+     "draft_id": 3,
+     "created_at": "2026-12-01T07:00:00Z",
+     "finished_at": "2026-12-01T07:03:00Z",
+     "summary": "Poster delivered.",
+     "error": "",
+     "id": 1
+    }
+   ]
+  },
+  "/calendar?month=2026-12": {
+   "days": [
+    {
+     "day": "2026-12-01",
+     "material_count": 5,
+     "drafts": [
+      {
+       "text": "Today's progress: Seven ml a day",
+       "parts": [],
+       "status": "posted",
+       "asset_ids": [],
+       "material_ids": [
+        2
+       ],
+       "suggestion_id": 2,
+       "order_id": null,
+       "planned_for": null,
+       "posted_at": "2026-12-01T09:20:00Z",
+       "posted_url": "https://example.com/post/1",
+       "notes": "",
+       "revisions": [],
+       "created_at": "2026-12-01T05:20:00Z",
+       "id": 1,
+       "chars": [
+        32
+       ],
+       "over": [
+        false
+       ]
+      }
+     ]
+    },
+    {
+     "day": "2026-12-03",
+     "material_count": 0,
+     "drafts": [
+      {
+       "text": "Moss likes a dim room.",
+       "parts": [],
+       "status": "ready",
+       "asset_ids": [
+        1
+       ],
+       "material_ids": [
+        1
+       ],
+       "suggestion_id": null,
+       "order_id": null,
+       "planned_for": "2026-12-03",
+       "posted_at": null,
+       "posted_url": "",
+       "notes": "",
+       "revisions": [
+        {
+         "text": "Moss likes a dim room.",
+         "parts": [],
+         "at": "2026-12-01T05:40:00Z"
+        },
+        {
+         "text": "Moss likes a dim, damp room.",
+         "parts": [],
+         "at": "2026-12-01T06:00:00Z"
+        }
+       ],
+       "created_at": "2026-12-01T05:30:00Z",
+       "id": 2,
+       "chars": [
+        22
+       ],
+       "over": [
+        false
+       ]
+      }
+     ]
+    }
+   ],
+   "streak": 1
+  },
+  "/voice": {
+   "profile": "Write in the first person. Use short, plain sentences. Show what changed and why it mattered.\nPrefer a measured number to an adjective. Only use facts in the supplied material.\nUse at most one emoji. Skip hashtags and launch clichés such as “excited to announce” and “game-changer”.\n\nExample posts (style only):\nI moved the export button next to the preview. One less trip through settings.\nToday's fix fits in one line. Finding it took the afternoon.\n",
+   "language": "English",
+   "max_emoji": 1,
+   "hashtags": false,
+   "id": 1
+  },
+  "/settings": {
+   "ai": false,
+   "model": "tiny",
+   "id": 1
+  },
+  "/sources": {
+   "sources": [
+    {
+     "kind": "daytrail",
+     "last_sync": "2026-12-01T08:40:00Z",
+     "last_error": "Daytrail returned HTTP 500.",
+     "enabled": true,
+     "name": "Diary",
+     "url": "http://my-server:8940",
+     "key_last4": "_key",
+     "id": 2
+    },
+    {
+     "kind": "manual",
+     "name": "Notebook",
+     "url": "",
+     "key_last4": "",
+     "enabled": true,
+     "last_sync": null,
+     "last_error": "",
+     "id": 1
+    }
+   ]
+  },
+  "/material": {
+   "material": [
+    {
+     "day": "2026-12-01",
+     "kind": "commit",
+     "title": "Water less",
+     "text": "Water less",
+     "project": "",
+     "meta": {},
+     "ref": "commit:c1",
+     "source_id": 2,
+     "used_count": 0,
+     "asset_ids": [],
+     "thumb": null,
+     "id": 6
+    },
+    {
+     "day": "2026-12-01",
+     "kind": "project",
+     "title": "Moss",
+     "text": "Two trays",
+     "project": "Moss",
+     "meta": {},
+     "ref": "project:1",
+     "source_id": 2,
+     "used_count": 0,
+     "asset_ids": [],
+     "thumb": null,
+     "id": 5
+    },
+    {
+     "day": "2026-12-01",
+     "kind": "day",
+     "title": "A green day",
+     "text": "Moss grew",
+     "meta": {
+      "stats": {}
+     },
+     "ref": "day:2026-12-01",
+     "project": "",
+     "source_id": 2,
+     "used_count": 0,
+     "asset_ids": [],
+     "thumb": null,
+     "id": 4
+    },
+    {
+     "source_id": 1,
+     "ref": "120e566f28a76cd90cd011f0",
+     "day": "2026-12-01",
+     "kind": "upload",
+     "title": "Lamp photo",
+     "text": "",
+     "meta": {},
+     "project": "",
+     "thumb": "/api/v1/assets/2/thumb",
+     "asset_ids": [
+      2
+     ],
+     "used_count": 0,
+     "id": 3
+    },
+    {
+     "source_id": 1,
+     "ref": "a27291a1c624f01696f5ab5a",
+     "day": "2026-12-01",
+     "kind": "note",
+     "title": "Water diary",
+     "text": "Seven ml a day",
+     "meta": {},
+     "project": "",
+     "thumb": null,
+     "asset_ids": [],
+     "used_count": 1,
+     "id": 2
+    },
+    {
+     "source_id": 1,
+     "ref": "150d3464ffca8bb30d02dfde",
+     "day": "2026-11-30",
+     "kind": "note",
+     "title": "Moss under lamps",
+     "text": "Eighty lux won",
+     "meta": {},
+     "project": "Moss",
+     "thumb": null,
+     "asset_ids": [],
+     "used_count": 1,
+     "id": 1
+    }
+   ]
+  },
+  "/material?day=2026-12-01": {
+   "material": [
+    {
+     "day": "2026-12-01",
+     "kind": "commit",
+     "title": "Water less",
+     "text": "Water less",
+     "project": "",
+     "meta": {},
+     "ref": "commit:c1",
+     "source_id": 2,
+     "used_count": 0,
+     "asset_ids": [],
+     "thumb": null,
+     "id": 6
+    },
+    {
+     "day": "2026-12-01",
+     "kind": "project",
+     "title": "Moss",
+     "text": "Two trays",
+     "project": "Moss",
+     "meta": {},
+     "ref": "project:1",
+     "source_id": 2,
+     "used_count": 0,
+     "asset_ids": [],
+     "thumb": null,
+     "id": 5
+    },
+    {
+     "day": "2026-12-01",
+     "kind": "day",
+     "title": "A green day",
+     "text": "Moss grew",
+     "meta": {
+      "stats": {}
+     },
+     "ref": "day:2026-12-01",
+     "project": "",
+     "source_id": 2,
+     "used_count": 0,
+     "asset_ids": [],
+     "thumb": null,
+     "id": 4
+    },
+    {
+     "source_id": 1,
+     "ref": "120e566f28a76cd90cd011f0",
+     "day": "2026-12-01",
+     "kind": "upload",
+     "title": "Lamp photo",
+     "text": "",
+     "meta": {},
+     "project": "",
+     "thumb": "/api/v1/assets/2/thumb",
+     "asset_ids": [
+      2
+     ],
+     "used_count": 0,
+     "id": 3
+    },
+    {
+     "source_id": 1,
+     "ref": "a27291a1c624f01696f5ab5a",
+     "day": "2026-12-01",
+     "kind": "note",
+     "title": "Water diary",
+     "text": "Seven ml a day",
+     "meta": {},
+     "project": "",
+     "thumb": null,
+     "asset_ids": [],
+     "used_count": 1,
+     "id": 2
+    }
+   ]
+  },
+  "/material?from=2026-12-01&to=2026-12-01": {
+   "material": [
+    {
+     "day": "2026-12-01",
+     "kind": "commit",
+     "title": "Water less",
+     "text": "Water less",
+     "project": "",
+     "meta": {},
+     "ref": "commit:c1",
+     "source_id": 2,
+     "used_count": 0,
+     "asset_ids": [],
+     "thumb": null,
+     "id": 6
+    },
+    {
+     "day": "2026-12-01",
+     "kind": "project",
+     "title": "Moss",
+     "text": "Two trays",
+     "project": "Moss",
+     "meta": {},
+     "ref": "project:1",
+     "source_id": 2,
+     "used_count": 0,
+     "asset_ids": [],
+     "thumb": null,
+     "id": 5
+    },
+    {
+     "day": "2026-12-01",
+     "kind": "day",
+     "title": "A green day",
+     "text": "Moss grew",
+     "meta": {
+      "stats": {}
+     },
+     "ref": "day:2026-12-01",
+     "project": "",
+     "source_id": 2,
+     "used_count": 0,
+     "asset_ids": [],
+     "thumb": null,
+     "id": 4
+    },
+    {
+     "source_id": 1,
+     "ref": "120e566f28a76cd90cd011f0",
+     "day": "2026-12-01",
+     "kind": "upload",
+     "title": "Lamp photo",
+     "text": "",
+     "meta": {},
+     "project": "",
+     "thumb": "/api/v1/assets/2/thumb",
+     "asset_ids": [
+      2
+     ],
+     "used_count": 0,
+     "id": 3
+    },
+    {
+     "source_id": 1,
+     "ref": "a27291a1c624f01696f5ab5a",
+     "day": "2026-12-01",
+     "kind": "note",
+     "title": "Water diary",
+     "text": "Seven ml a day",
+     "meta": {},
+     "project": "",
+     "thumb": null,
+     "asset_ids": [],
+     "used_count": 1,
+     "id": 2
+    }
+   ]
+  },
+  "/material?to=2026-11-30": {
+   "material": [
+    {
+     "source_id": 1,
+     "ref": "150d3464ffca8bb30d02dfde",
+     "day": "2026-11-30",
+     "kind": "note",
+     "title": "Moss under lamps",
+     "text": "Eighty lux won",
+     "meta": {},
+     "project": "Moss",
+     "thumb": null,
+     "asset_ids": [],
+     "used_count": 1,
+     "id": 1
+    }
+   ]
+  },
+  "/material?q=moss&kind=note": {
+   "material": [
+    {
+     "source_id": 1,
+     "ref": "150d3464ffca8bb30d02dfde",
+     "day": "2026-11-30",
+     "kind": "note",
+     "title": "Moss under lamps",
+     "text": "Eighty lux won",
+     "meta": {},
+     "project": "Moss",
+     "thumb": null,
+     "asset_ids": [],
+     "used_count": 1,
+     "id": 1
+    }
+   ]
+  },
+  "/suggestions": {
+   "suggestions": [
+    {
+     "angle": "stat",
+     "text": "In my notes: Seven ml a day",
+     "parts": [],
+     "material_ids": [
+      2
+     ],
+     "why": "Drawn from Water diary.",
+     "media_hint": "card",
+     "score": 0.65,
+     "day": "2026-12-01",
+     "status": "dismissed",
+     "model": "template",
+     "created_at": "2026-12-01T05:00:00Z",
+     "id": 3
+    },
+    {
+     "angle": "progress",
+     "text": "Today's progress: Seven ml a day",
+     "parts": [],
+     "material_ids": [
+      2
+     ],
+     "why": "Drawn from Water diary.",
+     "media_hint": "poster",
+     "score": 0.65,
+     "day": "2026-12-01",
+     "status": "kept",
+     "model": "template",
+     "created_at": "2026-12-01T05:00:00Z",
+     "id": 2
+    },
+    {
+     "angle": "launch",
+     "text": "From the workbench: Seven ml a day",
+     "parts": [],
+     "material_ids": [
+      2
+     ],
+     "why": "Drawn from Water diary.",
+     "media_hint": "banner",
+     "score": 0.65,
+     "day": "2026-12-01",
+     "status": "new",
+     "model": "template",
+     "created_at": "2026-12-01T05:00:00Z",
+     "id": 1
+    }
+   ]
+  },
+  "/suggestions?status=kept": {
+   "suggestions": [
+    {
+     "angle": "progress",
+     "text": "Today's progress: Seven ml a day",
+     "parts": [],
+     "material_ids": [
+      2
+     ],
+     "why": "Drawn from Water diary.",
+     "media_hint": "poster",
+     "score": 0.65,
+     "day": "2026-12-01",
+     "status": "kept",
+     "model": "template",
+     "created_at": "2026-12-01T05:00:00Z",
+     "id": 2
+    }
+   ]
+  },
+  "/suggestions?day=2026-12-01": {
+   "suggestions": [
+    {
+     "angle": "stat",
+     "text": "In my notes: Seven ml a day",
+     "parts": [],
+     "material_ids": [
+      2
+     ],
+     "why": "Drawn from Water diary.",
+     "media_hint": "card",
+     "score": 0.65,
+     "day": "2026-12-01",
+     "status": "dismissed",
+     "model": "template",
+     "created_at": "2026-12-01T05:00:00Z",
+     "id": 3
+    },
+    {
+     "angle": "progress",
+     "text": "Today's progress: Seven ml a day",
+     "parts": [],
+     "material_ids": [
+      2
+     ],
+     "why": "Drawn from Water diary.",
+     "media_hint": "poster",
+     "score": 0.65,
+     "day": "2026-12-01",
+     "status": "kept",
+     "model": "template",
+     "created_at": "2026-12-01T05:00:00Z",
+     "id": 2
+    },
+    {
+     "angle": "launch",
+     "text": "From the workbench: Seven ml a day",
+     "parts": [],
+     "material_ids": [
+      2
+     ],
+     "why": "Drawn from Water diary.",
+     "media_hint": "banner",
+     "score": 0.65,
+     "day": "2026-12-01",
+     "status": "new",
+     "model": "template",
+     "created_at": "2026-12-01T05:00:00Z",
+     "id": 1
+    }
+   ]
+  },
+  "/drafts": {
+   "drafts": [
+    {
+     "text": "Moss, on paper.",
+     "parts": [],
+     "status": "draft",
+     "asset_ids": [
+      3
+     ],
+     "material_ids": [],
+     "suggestion_id": null,
+     "order_id": 1,
+     "planned_for": null,
+     "posted_at": null,
+     "posted_url": "",
+     "notes": "",
+     "revisions": [],
+     "created_at": "2026-12-01T07:03:00Z",
+     "id": 3,
+     "chars": [
+      15
+     ],
+     "over": [
+      false
+     ]
+    },
+    {
+     "text": "Moss likes a dim room.",
+     "parts": [],
+     "status": "ready",
+     "asset_ids": [
+      1
+     ],
+     "material_ids": [
+      1
+     ],
+     "suggestion_id": null,
+     "order_id": null,
+     "planned_for": "2026-12-03",
+     "posted_at": null,
+     "posted_url": "",
+     "notes": "",
+     "revisions": [
+      {
+       "text": "Moss likes a dim room.",
+       "parts": [],
+       "at": "2026-12-01T05:40:00Z"
+      },
+      {
+       "text": "Moss likes a dim, damp room.",
+       "parts": [],
+       "at": "2026-12-01T06:00:00Z"
+      }
+     ],
+     "created_at": "2026-12-01T05:30:00Z",
+     "id": 2,
+     "chars": [
+      22
+     ],
+     "over": [
+      false
+     ]
+    },
+    {
+     "text": "Today's progress: Seven ml a day",
+     "parts": [],
+     "status": "posted",
+     "asset_ids": [],
+     "material_ids": [
+      2
+     ],
+     "suggestion_id": 2,
+     "order_id": null,
+     "planned_for": null,
+     "posted_at": "2026-12-01T09:20:00Z",
+     "posted_url": "https://example.com/post/1",
+     "notes": "",
+     "revisions": [],
+     "created_at": "2026-12-01T05:20:00Z",
+     "id": 1,
+     "chars": [
+      32
+     ],
+     "over": [
+      false
+     ]
+    }
+   ]
+  },
+  "/drafts?status=posted": {
+   "drafts": [
+    {
+     "text": "Today's progress: Seven ml a day",
+     "parts": [],
+     "status": "posted",
+     "asset_ids": [],
+     "material_ids": [
+      2
+     ],
+     "suggestion_id": 2,
+     "order_id": null,
+     "planned_for": null,
+     "posted_at": "2026-12-01T09:20:00Z",
+     "posted_url": "https://example.com/post/1",
+     "notes": "",
+     "revisions": [],
+     "created_at": "2026-12-01T05:20:00Z",
+     "id": 1,
+     "chars": [
+      32
+     ],
+     "over": [
+      false
+     ]
+    }
+   ]
+  },
+  "/drafts/2": {
+   "text": "Moss likes a dim room.",
+   "parts": [],
+   "status": "ready",
+   "asset_ids": [
+    1
+   ],
+   "material_ids": [
+    1
+   ],
+   "suggestion_id": null,
+   "order_id": null,
+   "planned_for": "2026-12-03",
+   "posted_at": null,
+   "posted_url": "",
+   "notes": "",
+   "revisions": [
+    {
+     "text": "Moss likes a dim room.",
+     "parts": [],
+     "at": "2026-12-01T05:40:00Z"
+    },
+    {
+     "text": "Moss likes a dim, damp room.",
+     "parts": [],
+     "at": "2026-12-01T06:00:00Z"
+    }
+   ],
+   "created_at": "2026-12-01T05:30:00Z",
+   "id": 2,
+   "chars": [
+    22
+   ],
+   "over": [
+    false
+   ]
+  },
+  "/assets": {
+   "assets": [
+    {
+     "kind": "image",
+     "name": "poster.png",
+     "mime": "image/png",
+     "size": 127,
+     "width": 40,
+     "height": 30,
+     "duration": null,
+     "sha256": "f3e01b88e208ff73a186d3ee88b180d192cf0f1b2891ae92b73b68b35ebeb297",
+     "thumb": "/api/v1/assets/3/thumb",
+     "source": "order",
+     "order_id": 1,
+     "created_at": "2026-12-01T07:02:00Z",
+     "id": 3,
+     "url": "/api/v1/assets/3/download"
+    },
+    {
+     "kind": "image",
+     "name": "lamp.png",
+     "mime": "image/png",
+     "size": 126,
+     "width": 40,
+     "height": 30,
+     "duration": null,
+     "sha256": "37458d94f0e6d393a56ba562b317b317c7851b71cd543a9fa77c886d166f7c77",
+     "thumb": "/api/v1/assets/2/thumb",
+     "source": "material",
+     "order_id": null,
+     "created_at": "2026-12-01T06:30:00Z",
+     "id": 2,
+     "url": "/api/v1/assets/2/download"
+    },
+    {
+     "kind": "image",
+     "name": "moss.png",
+     "mime": "image/png",
+     "size": 127,
+     "width": 40,
+     "height": 30,
+     "duration": null,
+     "sha256": "03630133efb5f995b07a7fcc1e1e02dcb3d046dd56fc9a78e508e72308e88324",
+     "thumb": "/api/v1/assets/1/thumb",
+     "source": "upload",
+     "order_id": null,
+     "created_at": "2026-12-01T06:10:00Z",
+     "id": 1,
+     "url": "/api/v1/assets/1/download"
+    }
+   ]
+  },
+  "/assets?kind=image": {
+   "assets": [
+    {
+     "kind": "image",
+     "name": "poster.png",
+     "mime": "image/png",
+     "size": 127,
+     "width": 40,
+     "height": 30,
+     "duration": null,
+     "sha256": "f3e01b88e208ff73a186d3ee88b180d192cf0f1b2891ae92b73b68b35ebeb297",
+     "thumb": "/api/v1/assets/3/thumb",
+     "source": "order",
+     "order_id": 1,
+     "created_at": "2026-12-01T07:02:00Z",
+     "id": 3,
+     "url": "/api/v1/assets/3/download"
+    },
+    {
+     "kind": "image",
+     "name": "lamp.png",
+     "mime": "image/png",
+     "size": 126,
+     "width": 40,
+     "height": 30,
+     "duration": null,
+     "sha256": "37458d94f0e6d393a56ba562b317b317c7851b71cd543a9fa77c886d166f7c77",
+     "thumb": "/api/v1/assets/2/thumb",
+     "source": "material",
+     "order_id": null,
+     "created_at": "2026-12-01T06:30:00Z",
+     "id": 2,
+     "url": "/api/v1/assets/2/download"
+    },
+    {
+     "kind": "image",
+     "name": "moss.png",
+     "mime": "image/png",
+     "size": 127,
+     "width": 40,
+     "height": 30,
+     "duration": null,
+     "sha256": "03630133efb5f995b07a7fcc1e1e02dcb3d046dd56fc9a78e508e72308e88324",
+     "thumb": "/api/v1/assets/1/thumb",
+     "source": "upload",
+     "order_id": null,
+     "created_at": "2026-12-01T06:10:00Z",
+     "id": 1,
+     "url": "/api/v1/assets/1/download"
+    }
+   ]
+  },
+  "/assets?order_id=1": {
+   "assets": [
+    {
+     "kind": "image",
+     "name": "poster.png",
+     "mime": "image/png",
+     "size": 127,
+     "width": 40,
+     "height": 30,
+     "duration": null,
+     "sha256": "f3e01b88e208ff73a186d3ee88b180d192cf0f1b2891ae92b73b68b35ebeb297",
+     "thumb": "/api/v1/assets/3/thumb",
+     "source": "order",
+     "order_id": 1,
+     "created_at": "2026-12-01T07:02:00Z",
+     "id": 3,
+     "url": "/api/v1/assets/3/download"
+    }
+   ]
+  },
+  "/assets/1": {
+   "kind": "image",
+   "name": "moss.png",
+   "mime": "image/png",
+   "size": 127,
+   "width": 40,
+   "height": 30,
+   "duration": null,
+   "sha256": "03630133efb5f995b07a7fcc1e1e02dcb3d046dd56fc9a78e508e72308e88324",
+   "thumb": "/api/v1/assets/1/thumb",
+   "source": "upload",
+   "order_id": null,
+   "created_at": "2026-12-01T06:10:00Z",
+   "id": 1,
+   "url": "/api/v1/assets/1/download"
+  },
+  "/orders": {
+   "orders": [
+    {
+     "kind": "banner",
+     "title": "Slow banner",
+     "brief": "Keep it green.",
+     "material_ids": [],
+     "spec": {
+      "size": "x-post",
+      "width": 1600,
+      "height": 900
+     },
+     "agent": "any",
+     "status": "queued",
+     "runner": "",
+     "lease_until": null,
+     "attempts": 1,
+     "notes": [],
+     "outputs": [],
+     "draft_id": null,
+     "created_at": "2026-12-01T07:44:00Z",
+     "finished_at": null,
+     "summary": "",
+     "error": "",
+     "id": 4
+    },
+    {
+     "kind": "poster",
+     "title": "Never mind",
+     "brief": "Keep it green.",
+     "material_ids": [],
+     "spec": {
+      "size": "x-post",
+      "width": 1600,
+      "height": 900
+     },
+     "agent": "any",
+     "status": "cancelled",
+     "runner": "",
+     "lease_until": null,
+     "attempts": 0,
+     "notes": [],
+     "outputs": [],
+     "draft_id": null,
+     "created_at": "2026-12-01T07:24:00Z",
+     "finished_at": "2026-12-01T07:34:00Z",
+     "summary": "",
+     "error": "",
+     "id": 3
+    },
+    {
+     "kind": "clip",
+     "title": "Water clip",
+     "brief": "Keep it green.",
+     "material_ids": [],
+     "spec": {
+      "size": "x-post",
+      "width": 1600,
+      "height": 900
+     },
+     "agent": "any",
+     "status": "failed",
+     "runner": "studio",
+     "lease_until": null,
+     "attempts": 1,
+     "notes": [],
+     "outputs": [],
+     "draft_id": null,
+     "created_at": "2026-12-01T07:13:00Z",
+     "finished_at": "2026-12-01T07:14:00Z",
+     "summary": "",
+     "error": "Render interrupted.",
+     "id": 2
+    },
+    {
+     "kind": "poster",
+     "title": "Moss poster",
+     "brief": "Keep it green.",
+     "material_ids": [],
+     "spec": {
+      "size": "x-post",
+      "width": 1600,
+      "height": 900
+     },
+     "agent": "any",
+     "status": "done",
+     "runner": "studio",
+     "lease_until": null,
+     "attempts": 1,
+     "notes": [
+      {
+       "at": "2026-12-01T07:02:00Z",
+       "text": "Mixing greens"
+      }
+     ],
+     "outputs": [
+      3
+     ],
+     "draft_id": 3,
+     "created_at": "2026-12-01T07:00:00Z",
+     "finished_at": "2026-12-01T07:03:00Z",
+     "summary": "Poster delivered.",
+     "error": "",
+     "id": 1
+    }
+   ]
+  },
+  "/orders?status=queued": {
+   "orders": [
+    {
+     "kind": "banner",
+     "title": "Slow banner",
+     "brief": "Keep it green.",
+     "material_ids": [],
+     "spec": {
+      "size": "x-post",
+      "width": 1600,
+      "height": 900
+     },
+     "agent": "any",
+     "status": "queued",
+     "runner": "",
+     "lease_until": null,
+     "attempts": 1,
+     "notes": [],
+     "outputs": [],
+     "draft_id": null,
+     "created_at": "2026-12-01T07:44:00Z",
+     "finished_at": null,
+     "summary": "",
+     "error": "",
+     "id": 4
+    }
+   ]
+  },
+  "/orders/1": {
+   "kind": "poster",
+   "title": "Moss poster",
+   "brief": "Keep it green.",
+   "material_ids": [],
+   "spec": {
+    "size": "x-post",
+    "width": 1600,
+    "height": 900
+   },
+   "agent": "any",
+   "status": "done",
+   "runner": "studio",
+   "lease_until": null,
+   "attempts": 1,
+   "notes": [
+    {
+     "at": "2026-12-01T07:02:00Z",
+     "text": "Mixing greens"
+    }
+   ],
+   "outputs": [
+    3
+   ],
+   "draft_id": 3,
+   "created_at": "2026-12-01T07:00:00Z",
+   "finished_at": "2026-12-01T07:03:00Z",
+   "summary": "Poster delivered.",
+   "error": "",
+   "id": 1
+  },
+  "/activity": {
+   "activity": [
+    {
+     "id": 33,
+     "at": "2026-12-01T09:30:00Z",
+     "who": "Sam",
+     "via": "web",
+     "action": "draft.create",
+     "target": "drafts #4",
+     "undone": true,
+     "can_undo": false
+    },
+    {
+     "id": 32,
+     "at": "2026-12-01T09:20:00Z",
+     "who": "Sam",
+     "via": "web",
+     "action": "draft.edit",
+     "target": "drafts #1",
+     "undone": false,
+     "can_undo": true
+    },
+    {
+     "id": 31,
+     "at": "2026-12-01T09:10:00Z",
+     "who": "Hookmill",
+     "via": "hookmill",
+     "action": "source.error",
+     "target": "sources #2",
+     "undone": false,
+     "can_undo": true
+    },
+    {
+     "id": 30,
+     "at": "2026-12-01T08:40:00Z",
+     "who": "Hookmill",
+     "via": "hookmill",
+     "action": "source.sync",
+     "target": "sources #2",
+     "undone": false,
+     "can_undo": true
+    },
+    {
+     "id": 29,
+     "at": "2026-12-01T08:10:00Z",
+     "who": "Sam",
+     "via": "web",
+     "action": "source.sync",
+     "target": "material #4",
+     "undone": false,
+     "can_undo": true
+    },
+    {
+     "id": 28,
+     "at": "2026-12-01T08:00:00Z",
+     "who": "Sam",
+     "via": "web",
+     "action": "source.add",
+     "target": "sources #2",
+     "undone": false,
+     "can_undo": true
+    },
+    {
+     "id": 27,
+     "at": "2026-12-01T07:50:00Z",
+     "who": "Hookmill",
+     "via": "hookmill",
+     "action": "order.expiry",
+     "target": "orders #4",
+     "undone": false,
+     "can_undo": true
+    },
+    {
+     "id": 26,
+     "at": "2026-12-01T07:45:00Z",
+     "who": "Studio runner",
+     "via": "api",
+     "action": "order.take",
+     "target": "orders #4",
+     "undone": false,
+     "can_undo": true
+    },
+    {
+     "id": 25,
+     "at": "2026-12-01T07:44:00Z",
+     "who": "Sam",
+     "via": "web",
+     "action": "order.queue",
+     "target": "orders #4",
+     "undone": false,
+     "can_undo": true
+    },
+    {
+     "id": 24,
+     "at": "2026-12-01T07:34:00Z",
+     "who": "Sam",
+     "via": "web",
+     "action": "order.cancel",
+     "target": "orders #3",
+     "undone": false,
+     "can_undo": true
+    },
+    {
+     "id": 23,
+     "at": "2026-12-01T07:24:00Z",
+     "who": "Sam",
+     "via": "web",
+     "action": "order.queue",
+     "target": "orders #3",
+     "undone": false,
+     "can_undo": true
+    },
+    {
+     "id": 22,
+     "at": "2026-12-01T07:14:00Z",
+     "who": "Studio runner",
+     "via": "api",
+     "action": "order.finish",
+     "target": "orders #2",
+     "undone": false,
+     "can_undo": true
+    },
+    {
+     "id": 21,
+     "at": "2026-12-01T07:14:00Z",
+     "who": "Studio runner",
+     "via": "api",
+     "action": "order.take",
+     "target": "orders #2",
+     "undone": false,
+     "can_undo": true
+    },
+    {
+     "id": 20,
+     "at": "2026-12-01T07:13:00Z",
+     "who": "claude-code",
+     "via": "api",
+     "action": "order.queue",
+     "target": "orders #2",
+     "undone": false,
+     "can_undo": true
+    },
+    {
+     "id": 19,
+     "at": "2026-12-01T07:03:00Z",
+     "who": "Studio runner",
+     "via": "api",
+     "action": "order.finish",
+     "target": "drafts #3",
+     "undone": false,
+     "can_undo": true
+    },
+    {
+     "id": 18,
+     "at": "2026-12-01T07:02:00Z",
+     "who": "Studio runner",
+     "via": "api",
+     "action": "asset.upload",
+     "target": "assets #3",
+     "undone": false,
+     "can_undo": true
+    },
+    {
+     "id": 17,
+     "at": "2026-12-01T07:02:00Z",
+     "who": "Studio runner",
+     "via": "api",
+     "action": "order.note",
+     "target": "orders #1",
+     "undone": false,
+     "can_undo": true
+    },
+    {
+     "id": 16,
+     "at": "2026-12-01T07:01:00Z",
+     "who": "Studio runner",
+     "via": "api",
+     "action": "order.take",
+     "target": "orders #1",
+     "undone": false,
+     "can_undo": true
+    },
+    {
+     "id": 15,
+     "at": "2026-12-01T07:00:00Z",
+     "who": "Sam",
+     "via": "web",
+     "action": "order.queue",
+     "target": "orders #1",
+     "undone": false,
+     "can_undo": true
+    },
+    {
+     "id": 14,
+     "at": "2026-12-01T06:50:00Z",
+     "who": "Sam",
+     "via": "web",
+     "action": "settings.edit",
+     "target": "settings #1",
+     "undone": false,
+     "can_undo": true
+    },
+    {
+     "id": 13,
+     "at": "2026-12-01T06:40:00Z",
+     "who": "Sam",
+     "via": "web",
+     "action": "voice.edit",
+     "target": "voice #1",
+     "undone": true,
+     "can_undo": false
+    },
+    {
+     "id": 12,
+     "at": "2026-12-01T06:30:00Z",
+     "who": "Sam",
+     "via": "web",
+     "action": "material.upload",
+     "target": "assets #2",
+     "undone": false,
+     "can_undo": true
+    },
+    {
+     "id": 11,
+     "at": "2026-12-01T06:20:00Z",
+     "who": "Sam",
+     "via": "web",
+     "action": "draft.edit",
+     "target": "drafts #2",
+     "undone": false,
+     "can_undo": true
+    },
+    {
+     "id": 10,
+     "at": "2026-12-01T06:10:00Z",
+     "who": "Sam",
+     "via": "web",
+     "action": "asset.upload",
+     "target": "assets #1",
+     "undone": false,
+     "can_undo": true
+    },
+    {
+     "id": 9,
+     "at": "2026-12-01T06:00:00Z",
+     "who": "Sam",
+     "via": "web",
+     "action": "draft.restore",
+     "target": "drafts #2",
+     "undone": false,
+     "can_undo": true
+    },
+    {
+     "id": 8,
+     "at": "2026-12-01T05:50:00Z",
+     "who": "Sam",
+     "via": "web",
+     "action": "draft.edit",
+     "target": "drafts #2",
+     "undone": false,
+     "can_undo": true
+    },
+    {
+     "id": 7,
+     "at": "2026-12-01T05:40:00Z",
+     "who": "claude-code",
+     "via": "api",
+     "action": "draft.edit",
+     "target": "drafts #2",
+     "undone": false,
+     "can_undo": true
+    },
+    {
+     "id": 6,
+     "at": "2026-12-01T05:30:00Z",
+     "who": "claude-code",
+     "via": "api",
+     "action": "draft.create",
+     "target": "drafts #2",
+     "undone": false,
+     "can_undo": true
+    },
+    {
+     "id": 5,
+     "at": "2026-12-01T05:20:00Z",
+     "who": "Sam",
+     "via": "web",
+     "action": "suggestion.keep",
+     "target": "suggestions #2",
+     "undone": false,
+     "can_undo": true
+    },
+    {
+     "id": 4,
+     "at": "2026-12-01T05:10:00Z",
+     "who": "Sam",
+     "via": "web",
+     "action": "suggestion.dismiss",
+     "target": "suggestions #3",
+     "undone": false,
+     "can_undo": true
+    },
+    {
+     "id": 3,
+     "at": "2026-12-01T05:00:00Z",
+     "who": "Sam",
+     "via": "web",
+     "action": "suggestions.generate",
+     "target": "suggestions #1",
+     "undone": false,
+     "can_undo": true
+    },
+    {
+     "id": 2,
+     "at": "2026-12-01T04:50:00Z",
+     "who": "claude-code",
+     "via": "api",
+     "action": "material.add",
+     "target": "material #2",
+     "undone": false,
+     "can_undo": true
+    },
+    {
+     "id": 1,
+     "at": "2026-12-01T04:40:00Z",
+     "who": "Sam",
+     "via": "web",
+     "action": "material.add",
+     "target": "material #1",
+     "undone": false,
+     "can_undo": true
+    }
+   ]
+  }
+ },
+ "mcp": [
+  [
+   "overview",
+   {},
+   {
+    "orders": [
+     {
+      "kind": "banner",
+      "title": "Slow banner",
+      "brief": "Keep it green.",
+      "material_ids": [],
+      "spec": {
+       "size": "x-post",
+       "width": 1600,
+       "height": 900
+      },
+      "agent": "any",
+      "status": "queued",
+      "runner": "",
+      "lease_until": null,
+      "attempts": 1,
+      "notes": [],
+      "outputs": [],
+      "draft_id": null,
+      "created_at": "2026-12-01T07:44:00Z",
+      "finished_at": null,
+      "summary": "",
+      "error": "",
+      "id": 4
+     }
+    ],
+    "drafts": [
+     {
+      "text": "Moss likes a dim room.",
+      "parts": [],
+      "status": "ready",
+      "asset_ids": [
+       1
+      ],
+      "material_ids": [
+       1
+      ],
+      "suggestion_id": null,
+      "order_id": null,
+      "planned_for": "2026-12-03",
+      "posted_at": null,
+      "posted_url": "",
+      "notes": "",
+      "revisions": [
+       {
+        "text": "Moss likes a dim room.",
+        "parts": [],
+        "at": "2026-12-01T05:40:00Z"
+       },
+       {
+        "text": "Moss likes a dim, damp room.",
+        "parts": [],
+        "at": "2026-12-01T06:00:00Z"
+       }
+      ],
+      "created_at": "2026-12-01T05:30:00Z",
+      "id": 2,
+      "chars": [
+       22
+      ],
+      "over": [
+       false
+      ]
+     }
+    ],
+    "suggestions": [
+     {
+      "angle": "launch",
+      "text": "From the workbench: Seven ml a day",
+      "parts": [],
+      "material_ids": [
+       2
+      ],
+      "why": "Drawn from Water diary.",
+      "media_hint": "banner",
+      "score": 0.65,
+      "day": "2026-12-01",
+      "status": "new",
+      "model": "template",
+      "created_at": "2026-12-01T05:00:00Z",
+      "id": 1
+     }
+    ],
+    "sources": [
+     {
+      "kind": "daytrail",
+      "last_sync": "2026-12-01T08:40:00Z",
+      "last_error": "Daytrail returned HTTP 500.",
+      "enabled": true,
+      "name": "Diary",
+      "url": "http://my-server:8940",
+      "key_last4": "_key",
+      "id": 2
+     },
+     {
+      "kind": "manual",
+      "name": "Notebook",
+      "url": "",
+      "key_last4": "",
+      "enabled": true,
+      "last_sync": null,
+      "last_error": "",
+      "id": 1
+     }
+    ]
+   }
+  ],
+  [
+   "get_voice",
+   {},
+   {
+    "profile": "Write in the first person. Use short, plain sentences. Show what changed and why it mattered.\nPrefer a measured number to an adjective. Only use facts in the supplied material.\nUse at most one emoji. Skip hashtags and launch clichés such as “excited to announce” and “game-changer”.\n\nExample posts (style only):\nI moved the export button next to the preview. One less trip through settings.\nToday's fix fits in one line. Finding it took the afternoon.\n",
+    "language": "English",
+    "max_emoji": 1,
+    "hashtags": false,
+    "id": 1
+   }
+  ],
+  [
+   "get_material",
+   {},
+   {
+    "material": [
+     {
+      "day": "2026-12-01",
+      "kind": "commit",
+      "title": "Water less",
+      "text": "Water less",
+      "project": "",
+      "meta": {},
+      "ref": "commit:c1",
+      "source_id": 2,
+      "used_count": 0,
+      "asset_ids": [],
+      "thumb": null,
+      "id": 6
+     },
+     {
+      "day": "2026-12-01",
+      "kind": "project",
+      "title": "Moss",
+      "text": "Two trays",
+      "project": "Moss",
+      "meta": {},
+      "ref": "project:1",
+      "source_id": 2,
+      "used_count": 0,
+      "asset_ids": [],
+      "thumb": null,
+      "id": 5
+     },
+     {
+      "day": "2026-12-01",
+      "kind": "day",
+      "title": "A green day",
+      "text": "Moss grew",
+      "meta": {
+       "stats": {}
+      },
+      "ref": "day:2026-12-01",
+      "project": "",
+      "source_id": 2,
+      "used_count": 0,
+      "asset_ids": [],
+      "thumb": null,
+      "id": 4
+     },
+     {
+      "source_id": 1,
+      "ref": "120e566f28a76cd90cd011f0",
+      "day": "2026-12-01",
+      "kind": "upload",
+      "title": "Lamp photo",
+      "text": "",
+      "meta": {},
+      "project": "",
+      "thumb": "/api/v1/assets/2/thumb",
+      "asset_ids": [
+       2
+      ],
+      "used_count": 0,
+      "id": 3
+     },
+     {
+      "source_id": 1,
+      "ref": "a27291a1c624f01696f5ab5a",
+      "day": "2026-12-01",
+      "kind": "note",
+      "title": "Water diary",
+      "text": "Seven ml a day",
+      "meta": {},
+      "project": "",
+      "thumb": null,
+      "asset_ids": [],
+      "used_count": 1,
+      "id": 2
+     },
+     {
+      "source_id": 1,
+      "ref": "150d3464ffca8bb30d02dfde",
+      "day": "2026-11-30",
+      "kind": "note",
+      "title": "Moss under lamps",
+      "text": "Eighty lux won",
+      "meta": {},
+      "project": "Moss",
+      "thumb": null,
+      "asset_ids": [],
+      "used_count": 1,
+      "id": 1
+     }
+    ]
+   }
+  ],
+  [
+   "get_material",
+   {
+    "from": "2026-12-01",
+    "to": "2026-12-01"
+   },
+   {
+    "material": [
+     {
+      "day": "2026-12-01",
+      "kind": "commit",
+      "title": "Water less",
+      "text": "Water less",
+      "project": "",
+      "meta": {},
+      "ref": "commit:c1",
+      "source_id": 2,
+      "used_count": 0,
+      "asset_ids": [],
+      "thumb": null,
+      "id": 6
+     },
+     {
+      "day": "2026-12-01",
+      "kind": "project",
+      "title": "Moss",
+      "text": "Two trays",
+      "project": "Moss",
+      "meta": {},
+      "ref": "project:1",
+      "source_id": 2,
+      "used_count": 0,
+      "asset_ids": [],
+      "thumb": null,
+      "id": 5
+     },
+     {
+      "day": "2026-12-01",
+      "kind": "day",
+      "title": "A green day",
+      "text": "Moss grew",
+      "meta": {
+       "stats": {}
+      },
+      "ref": "day:2026-12-01",
+      "project": "",
+      "source_id": 2,
+      "used_count": 0,
+      "asset_ids": [],
+      "thumb": null,
+      "id": 4
+     },
+     {
+      "source_id": 1,
+      "ref": "120e566f28a76cd90cd011f0",
+      "day": "2026-12-01",
+      "kind": "upload",
+      "title": "Lamp photo",
+      "text": "",
+      "meta": {},
+      "project": "",
+      "thumb": "/api/v1/assets/2/thumb",
+      "asset_ids": [
+       2
+      ],
+      "used_count": 0,
+      "id": 3
+     },
+     {
+      "source_id": 1,
+      "ref": "a27291a1c624f01696f5ab5a",
+      "day": "2026-12-01",
+      "kind": "note",
+      "title": "Water diary",
+      "text": "Seven ml a day",
+      "meta": {},
+      "project": "",
+      "thumb": null,
+      "asset_ids": [],
+      "used_count": 1,
+      "id": 2
+     }
+    ]
+   }
+  ],
+  [
+   "get_material",
+   {
+    "q": "moss"
+   },
+   {
+    "material": [
+     {
+      "day": "2026-12-01",
+      "kind": "project",
+      "title": "Moss",
+      "text": "Two trays",
+      "project": "Moss",
+      "meta": {},
+      "ref": "project:1",
+      "source_id": 2,
+      "used_count": 0,
+      "asset_ids": [],
+      "thumb": null,
+      "id": 5
+     },
+     {
+      "day": "2026-12-01",
+      "kind": "day",
+      "title": "A green day",
+      "text": "Moss grew",
+      "meta": {
+       "stats": {}
+      },
+      "ref": "day:2026-12-01",
+      "project": "",
+      "source_id": 2,
+      "used_count": 0,
+      "asset_ids": [],
+      "thumb": null,
+      "id": 4
+     },
+     {
+      "source_id": 1,
+      "ref": "150d3464ffca8bb30d02dfde",
+      "day": "2026-11-30",
+      "kind": "note",
+      "title": "Moss under lamps",
+      "text": "Eighty lux won",
+      "meta": {},
+      "project": "Moss",
+      "thumb": null,
+      "asset_ids": [],
+      "used_count": 1,
+      "id": 1
+     }
+    ]
+   }
+  ],
+  [
+   "list_suggestions",
+   {},
+   {
+    "suggestions": [
+     {
+      "angle": "stat",
+      "text": "In my notes: Seven ml a day",
+      "parts": [],
+      "material_ids": [
+       2
+      ],
+      "why": "Drawn from Water diary.",
+      "media_hint": "card",
+      "score": 0.65,
+      "day": "2026-12-01",
+      "status": "dismissed",
+      "model": "template",
+      "created_at": "2026-12-01T05:00:00Z",
+      "id": 3
+     },
+     {
+      "angle": "progress",
+      "text": "Today's progress: Seven ml a day",
+      "parts": [],
+      "material_ids": [
+       2
+      ],
+      "why": "Drawn from Water diary.",
+      "media_hint": "poster",
+      "score": 0.65,
+      "day": "2026-12-01",
+      "status": "kept",
+      "model": "template",
+      "created_at": "2026-12-01T05:00:00Z",
+      "id": 2
+     },
+     {
+      "angle": "launch",
+      "text": "From the workbench: Seven ml a day",
+      "parts": [],
+      "material_ids": [
+       2
+      ],
+      "why": "Drawn from Water diary.",
+      "media_hint": "banner",
+      "score": 0.65,
+      "day": "2026-12-01",
+      "status": "new",
+      "model": "template",
+      "created_at": "2026-12-01T05:00:00Z",
+      "id": 1
+     }
+    ]
+   }
+  ],
+  [
+   "list_suggestions",
+   {
+    "status": "new"
+   },
+   {
+    "suggestions": [
+     {
+      "angle": "launch",
+      "text": "From the workbench: Seven ml a day",
+      "parts": [],
+      "material_ids": [
+       2
+      ],
+      "why": "Drawn from Water diary.",
+      "media_hint": "banner",
+      "score": 0.65,
+      "day": "2026-12-01",
+      "status": "new",
+      "model": "template",
+      "created_at": "2026-12-01T05:00:00Z",
+      "id": 1
+     }
+    ]
+   }
+  ],
+  [
+   "list_drafts",
+   {},
+   {
+    "drafts": [
+     {
+      "text": "Moss, on paper.",
+      "parts": [],
+      "status": "draft",
+      "asset_ids": [
+       3
+      ],
+      "material_ids": [],
+      "suggestion_id": null,
+      "order_id": 1,
+      "planned_for": null,
+      "posted_at": null,
+      "posted_url": "",
+      "notes": "",
+      "revisions": [],
+      "created_at": "2026-12-01T07:03:00Z",
+      "id": 3,
+      "chars": [
+       15
+      ],
+      "over": [
+       false
+      ]
+     },
+     {
+      "text": "Moss likes a dim room.",
+      "parts": [],
+      "status": "ready",
+      "asset_ids": [
+       1
+      ],
+      "material_ids": [
+       1
+      ],
+      "suggestion_id": null,
+      "order_id": null,
+      "planned_for": "2026-12-03",
+      "posted_at": null,
+      "posted_url": "",
+      "notes": "",
+      "revisions": [
+       {
+        "text": "Moss likes a dim room.",
+        "parts": [],
+        "at": "2026-12-01T05:40:00Z"
+       },
+       {
+        "text": "Moss likes a dim, damp room.",
+        "parts": [],
+        "at": "2026-12-01T06:00:00Z"
+       }
+      ],
+      "created_at": "2026-12-01T05:30:00Z",
+      "id": 2,
+      "chars": [
+       22
+      ],
+      "over": [
+       false
+      ]
+     },
+     {
+      "text": "Today's progress: Seven ml a day",
+      "parts": [],
+      "status": "posted",
+      "asset_ids": [],
+      "material_ids": [
+       2
+      ],
+      "suggestion_id": 2,
+      "order_id": null,
+      "planned_for": null,
+      "posted_at": "2026-12-01T09:20:00Z",
+      "posted_url": "https://example.com/post/1",
+      "notes": "",
+      "revisions": [],
+      "created_at": "2026-12-01T05:20:00Z",
+      "id": 1,
+      "chars": [
+       32
+      ],
+      "over": [
+       false
+      ]
+     }
+    ]
+   }
+  ],
+  [
+   "list_drafts",
+   {
+    "status": "draft"
+   },
+   {
+    "drafts": [
+     {
+      "text": "Moss, on paper.",
+      "parts": [],
+      "status": "draft",
+      "asset_ids": [
+       3
+      ],
+      "material_ids": [],
+      "suggestion_id": null,
+      "order_id": 1,
+      "planned_for": null,
+      "posted_at": null,
+      "posted_url": "",
+      "notes": "",
+      "revisions": [],
+      "created_at": "2026-12-01T07:03:00Z",
+      "id": 3,
+      "chars": [
+       15
+      ],
+      "over": [
+       false
+      ]
+     }
+    ]
+   }
+  ],
+  [
+   "list_assets",
+   {},
+   {
+    "assets": [
+     {
+      "kind": "image",
+      "name": "poster.png",
+      "mime": "image/png",
+      "size": 127,
+      "width": 40,
+      "height": 30,
+      "duration": null,
+      "sha256": "f3e01b88e208ff73a186d3ee88b180d192cf0f1b2891ae92b73b68b35ebeb297",
+      "thumb": "/api/v1/assets/3/thumb",
+      "source": "order",
+      "order_id": 1,
+      "created_at": "2026-12-01T07:02:00Z",
+      "id": 3,
+      "url": "/api/v1/assets/3/download"
+     },
+     {
+      "kind": "image",
+      "name": "lamp.png",
+      "mime": "image/png",
+      "size": 126,
+      "width": 40,
+      "height": 30,
+      "duration": null,
+      "sha256": "37458d94f0e6d393a56ba562b317b317c7851b71cd543a9fa77c886d166f7c77",
+      "thumb": "/api/v1/assets/2/thumb",
+      "source": "material",
+      "order_id": null,
+      "created_at": "2026-12-01T06:30:00Z",
+      "id": 2,
+      "url": "/api/v1/assets/2/download"
+     },
+     {
+      "kind": "image",
+      "name": "moss.png",
+      "mime": "image/png",
+      "size": 127,
+      "width": 40,
+      "height": 30,
+      "duration": null,
+      "sha256": "03630133efb5f995b07a7fcc1e1e02dcb3d046dd56fc9a78e508e72308e88324",
+      "thumb": "/api/v1/assets/1/thumb",
+      "source": "upload",
+      "order_id": null,
+      "created_at": "2026-12-01T06:10:00Z",
+      "id": 1,
+      "url": "/api/v1/assets/1/download"
+     }
+    ]
+   }
+  ],
+  [
+   "list_assets",
+   {
+    "order_id": 1
+   },
+   {
+    "assets": [
+     {
+      "kind": "image",
+      "name": "poster.png",
+      "mime": "image/png",
+      "size": 127,
+      "width": 40,
+      "height": 30,
+      "duration": null,
+      "sha256": "f3e01b88e208ff73a186d3ee88b180d192cf0f1b2891ae92b73b68b35ebeb297",
+      "thumb": "/api/v1/assets/3/thumb",
+      "source": "order",
+      "order_id": 1,
+      "created_at": "2026-12-01T07:02:00Z",
+      "id": 3,
+      "url": "/api/v1/assets/3/download"
+     }
+    ]
+   }
+  ]
+ ],
+ "tools": {
+  "read": {
+   "overview": [],
+   "get_voice": [],
+   "get_material": [
+    "day",
+    "from",
+    "kind",
+    "q",
+    "to"
+   ],
+   "list_suggestions": [
+    "day",
+    "status"
+   ],
+   "list_drafts": [
+    "status"
+   ],
+   "list_assets": [
+    "kind",
+    "order_id"
+   ]
+  },
+  "full": {
+   "overview": [],
+   "get_voice": [],
+   "get_material": [
+    "day",
+    "from",
+    "kind",
+    "q",
+    "to"
+   ],
+   "list_suggestions": [
+    "day",
+    "status"
+   ],
+   "list_drafts": [
+    "status"
+   ],
+   "list_assets": [
+    "kind",
+    "order_id"
+   ],
+   "add_material": [
+    "day",
+    "project",
+    "text",
+    "title"
+   ],
+   "suggest_posts": [
+    "angle",
+    "count",
+    "day",
+    "from",
+    "to"
+   ],
+   "create_draft": [
+    "asset_ids",
+    "material_ids",
+    "parts",
+    "text"
+   ],
+   "update_draft": [
+    "asset_ids",
+    "id",
+    "material_ids",
+    "notes",
+    "parts",
+    "planned_for",
+    "posted_url",
+    "status",
+    "text"
+   ],
+   "queue_order": [
+    "agent",
+    "brief",
+    "kind",
+    "material_ids",
+    "seconds",
+    "size",
+    "title"
+   ],
+   "next_order": [
+    "agents"
+   ],
+   "order_note": [
+    "id",
+    "text"
+   ],
+   "finish_order": [
+    "draft_text",
+    "id",
+    "summary"
+   ],
+   "start_upload": [
+    "name",
+    "order_id"
+   ],
+   "finish_upload": [
+    "token"
+   ]
+  }
+ }
+}

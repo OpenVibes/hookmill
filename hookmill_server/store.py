@@ -8,9 +8,11 @@ from datetime import date, datetime, timezone
 
 from cryptography.fernet import Fernet
 
-from .db import Conflict, Invalid, NotFound, iso, jdump, jload
+from . import changes as words
+from . import timewords
+from .db import SYSTEM, TABLES, Conflict, Invalid, NotFound, iso, jdump, jload
+from .notify import Notifier
 
-TABLES = {"sources", "material", "voice", "suggestions", "drafts", "orders", "assets", "jobs", "settings"}
 PROFILE = """Write in the first person. Use short, plain sentences. Show what changed and why it mattered.
 Prefer a measured number to an adjective. Only use facts in the supplied material.
 Use at most one emoji. Skip hashtags and launch clichés such as “excited to announce” and “game-changer”.
@@ -74,6 +76,9 @@ class Store:
         self.db, self.config, self.bus = db, settings, bus
         self.local = threading.local()
         self.data = settings.data
+        self.notifier = Notifier(
+            words.APP, db.path, settings.notify_url, settings.notify_key, os.getenv("HOOKMILL_TZ") or "UTC"
+        )
         with db.tx():
             key = self.data / "volume.key"
             if not key.exists():
@@ -95,6 +100,7 @@ class Store:
                 )
                 self.put("voice", dict(profile=PROFILE, language="English", max_emoji=1, hashtags=False))
                 self.put("settings", dict(ai=settings.ai, model=settings.model))
+            words.fill(db, TABLES)
 
     def _decode(self, row):
         if row:
@@ -114,21 +120,35 @@ class Store:
             raise NotFound(f"No such {table} record.")
         return row
 
-    def put(self, table, values, id=None):
+    def put(self, table, values, id=None, touch=True):
+        """Save a record. Its times move when something in it changes, unless `touch` says not to."""
         assert table in TABLES
+        at = getattr(self.local, "at", None) or time.time()
         old = self.get(table, id) if id is not None else None
         data = {**(old or {}), **values}
         data.pop("id", None)
         if old:
-            self.db.x(f"UPDATE {table} SET data=? WHERE id=?", (jdump(data), id))
+            touch = touch and data != {k: v for k, v in old.items() if k != "id"}
+            self.db.x(
+                f"UPDATE {table} SET data=?, changed_at=COALESCE(?,changed_at) WHERE id=?",
+                (jdump(data), at if touch else None, id),
+            )
         else:
-            id = self.db.x(f"INSERT INTO {table}(data) VALUES(?)", (jdump(data),)).lastrowid
+            id = self.db.x(
+                f"INSERT INTO {table}(data,made_at,changed_at) VALUES(?,?,?)", (jdump(data), at, at)
+            ).lastrowid
         data["id"] = id
         if getattr(self.local, "changes", None) is not None:
             changes = self.local.changes
             before = changes.get((table, id), (old, None))[0]
             changes[table, id] = (before, data)
         return data
+
+    def times(self, table, id=None):
+        """When records were made and last changed: {id: (seconds, seconds)}."""
+        assert table in TABLES
+        rows = self.db.q(f"SELECT id,made_at,changed_at FROM {table} WHERE ? IS NULL OR id=?", (id, id))
+        return {r["id"]: (r["made_at"], r["changed_at"]) for r in rows}
 
     @contextmanager
     def change(self, actor, action):
@@ -139,20 +159,50 @@ class Store:
         with self.db.tx():
             self.local.changes = {}
             self.local.events = events
+            self.local.at = time.time()
             try:
                 yield
                 changes = [[t, i, a, b] for (t, i), (a, b) in self.local.changes.items() if a != b]
                 if changes:
                     target = f"{changes[0][0]} #{changes[0][1]}"
-                    self.db.x(
-                        "INSERT INTO activity(at,who,via,action,target,changes) VALUES(?,?,?,?,?,?)",
-                        (now(), actor.who, actor.via, action, target, jdump(changes)),
-                    )
+                    self.log(actor, action, target, changes, words.describe(action, changes))
             finally:
                 self.local.changes = None
                 self.local.events = None
+                self.local.at = None
         for event in events:
             self.bus.publish(event)
+        self.notifier.wake()
+
+    def log(self, actor, action, target, changes, said, quiet=False):
+        """Every change passes here, in the transaction that makes it: a line in the log, and an alert when they are
+        switched on. Only `changes` lists a `quiet` line; there is nothing in it to undo."""
+        at = iso(getattr(self.local, "at", None) or time.time())
+        kind, obj, title, summary = words.columns(said)
+        self.db.x(
+            "INSERT INTO activity(at,who,via,action,target,changes,undone,kind,object,title,summary,quiet) "
+            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+            (at, actor.who, actor.via, action, target, jdump(changes), int(quiet))
+            + (kind, obj, title, summary, 1 if quiet else None),
+        )
+        # A runner's claim and the files it uploads belong to its order, which tells about itself when it is finished.
+        steps = action == "order.take" or (action == "asset.upload" and any(c[0] == "orders" for c in changes))
+        if not kind or steps or not self.notifier.enabled:
+            return
+        who = words.actor(actor.who, actor.via)
+        act = action == "order.queue" and who["type"] == "me"
+        when = timewords.iso(words.seconds(at), _zone())
+        self.notifier.enqueue(
+            self.db.conn(),
+            kind=kind,
+            object=obj,
+            summary=f"{title}: {summary}",
+            actor=who,
+            needs="agent" if act else "info",
+            priority="normal" if act else "low",
+            fetch=words.fetch(kind, obj, when),
+            at=when,
+        )
 
     def event(self, t, id):
         e = dict(type=t, id=id)
@@ -161,16 +211,28 @@ class Store:
         else:
             self.local.events.append(e)
 
-    def activity(self):
-        rows = self.db.q("SELECT id,at,who,via,action,target,undone FROM activity ORDER BY id DESC LIMIT 300")
+    def activity(self, start=None, end=None):
+        where, args = ["quiet IS NULL"], []
+        for sign, t in zip((">=", "<"), timewords.span(start, end, _zone())):
+            if t is not None:
+                where.append(f"at{sign}?")
+                args.append(iso(t))
+        rows = self.db.q(
+            "SELECT id,at,who,via,action,target,undone FROM activity "
+            f"WHERE {' AND '.join(where)} ORDER BY id DESC LIMIT 300",
+            args,
+        )
         for r in rows:
             r.update(undone=bool(r["undone"]), can_undo=not r["undone"])
         return rows
 
-    def undo(self, id):
+    def changes(self, start=None, end=None, kinds=None, actor=None, limit=50, cursor=None):
+        return words.listing(self.db, _zone(), start, end, kinds, actor, limit, cursor)
+
+    def undo(self, id, actor=SYSTEM):
         with self.db.tx():
             r = self.db.one("SELECT * FROM activity WHERE id=?", (id,))
-            if not r:
+            if not r or r["quiet"]:
                 raise NotFound("Unknown activity.")
             if r["undone"]:
                 raise Conflict("Already undone.")
@@ -184,11 +246,13 @@ class Store:
                     self.db.x(f"DELETE FROM {table} WHERE id=?", (rid,))
                 else:
                     self.db.x(
-                        f"UPDATE {table} SET data=? WHERE id=?",
-                        (jdump({k: v for k, v in old.items() if k != "id"}), rid),
+                        f"UPDATE {table} SET data=?, changed_at=? WHERE id=?",
+                        (jdump({k: v for k, v in old.items() if k != "id"}), time.time(), rid),
                     )
             self.db.x("UPDATE activity SET undone=1 WHERE id=?", (id,))
+            self.log(actor, "undo", r["target"], [], words.undone(r["action"], changes), quiet=True)
         self.event("activity.undo", id)
+        self.notifier.wake()
 
     def check_references(self, table, id, touched):
         refs = {

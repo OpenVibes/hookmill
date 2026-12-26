@@ -11,6 +11,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterator
 
+from .notify import init_outbox
+
 SCHEMA_VERSION = 1
 
 SCHEMA = """
@@ -46,23 +48,18 @@ CREATE TABLE IF NOT EXISTS uploads(token TEXT PRIMARY KEY,owner INTEGER,name TEX
  lease TEXT,expires REAL,asset_id INTEGER);
 """
 # Keep nested JSON values intact on round trips. Expression indexes also cover sync and claim.
-for table in (
-    "sources",
-    "material",
-    "voice",
-    "suggestions",
-    "drafts",
-    "orders",
-    "assets",
-    "jobs",
-    "settings",
-):
+TABLES = ("sources", "material", "voice", "suggestions", "drafts", "orders", "assets", "jobs", "settings")
+for table in TABLES:
     SCHEMA += f"CREATE TABLE IF NOT EXISTS {table}(id INTEGER PRIMARY KEY AUTOINCREMENT, data TEXT NOT NULL CHECK(json_valid(data)));"
 SCHEMA += """
 CREATE UNIQUE INDEX IF NOT EXISTS source_ref ON material(json_extract(data,'$.source_id'),json_extract(data,'$.ref'));
 CREATE INDEX IF NOT EXISTS material_day ON material(json_extract(data,'$.day'));
 CREATE INDEX IF NOT EXISTS order_status ON orders(json_extract(data,'$.status'));
 """
+# Columns that came after 0.1.0. All of them may be empty, so an older version can still open the database.
+ADDED = {table: ("made_at REAL", "changed_at REAL") for table in TABLES} | {
+    "activity": ("kind TEXT", "object TEXT", "title TEXT", "summary TEXT", "quiet INTEGER")
+}
 
 
 class MillError(Exception):
@@ -142,6 +139,12 @@ class DB:
         c = sqlite3.connect(self.path, timeout=30)
         c.execute("PRAGMA journal_mode=WAL")
         c.executescript(SCHEMA)
+        for table, columns in ADDED.items():
+            have = {r[1] for r in c.execute(f"PRAGMA table_info({table})")}
+            for column in columns:
+                if column.split()[0] not in have:
+                    c.execute(f"ALTER TABLE {table} ADD COLUMN {column}")
+        init_outbox(c)
         if c.execute("SELECT version FROM schema_version").fetchone() is None:
             c.execute("INSERT INTO schema_version(version) VALUES(?)", (SCHEMA_VERSION,))
         c.commit()

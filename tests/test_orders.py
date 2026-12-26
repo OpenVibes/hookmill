@@ -206,7 +206,7 @@ def test_mcp_transport_scopes(app, runner):
 
     key = runner.headers["Authorization"][7:]
     read = runner.post(API + "/keys", json={"scope": "read"}).json()["token"]
-    assert len(rpc(read, "tools/list", {})["tools"]) == 6
+    assert len(rpc(read, "tools/list", {})["tools"]) == 9
     result = rpc(
         key, "tools/call", {"name": "add_material", "arguments": {"title": "Print", "text": "Ready"}}
     )
