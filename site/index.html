@@ -1,175 +1,193 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hookmill · Your progress, milled into posts.</title>
-<meta name="description" content="Hookmill turns what you built today into post ideas in your own voice, drafts with a real character counter, and posters, banners and clips made by your own coding agents. Self-hosted, open source. You choose when to post.">
-<meta name="theme-color" content="#0E0E0F">
-<meta property="og:title" content="Hookmill · Your progress, milled into posts.">
-<meta property="og:description" content="A self-hosted content factory for people who build in public: ideas, drafts and agent-made media from what you shipped today.">
-<meta property="og:image" content="https://hookmill.servewell.site/assets/shots/today.webp">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hookmill: your progress, milled into posts</title>
+<meta name="description" content="Hookmill turns what you made today into posts for X, in your own words. Every post shows its app and its film; tick it when it's out. Free, open source, on your own server.">
+<meta name="theme-color" content="#216048">
+<link rel="canonical" href="https://hookmill.servewell.site/">
+<meta property="og:title" content="Hookmill: your progress, milled into posts">
+<meta property="og:description" content="Turns what you made today into posts for X, in your own words. On your own server, and it never posts by itself.">
+<meta property="og:image" content="https://hookmill.servewell.site/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://hookmill.servewell.site/">
 <meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css">
+<link rel="preload" href="assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<script src="boot.js"></script>
+<link rel="stylesheet" href="assets/site.css">
+<script type="module" src="main.js"></script>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-
-<header class="nav" id="nav">
-  <a class="brand" href="#top" aria-label="Hookmill home"><img src="assets/icon.svg" width="28" height="28" alt=""><span>Hookmill</span></a>
-  <nav class="links" aria-label="Sections">
-    <a href="#features">Features</a><a href="#screens">Screens</a><a href="#how">How it works</a><a href="#install">Install</a>
+<a class="skip" href="#try">Skip the story</a>
+<header class="nav">
+  <a class="brand" href="#top"><img src="assets/icon.svg" alt="" width="34" height="34">Hookmill</a>
+  <nav aria-label="Main">
+    <a class="wide" href="#inside">What’s inside</a>
+    <a class="wide" href="#film">Film</a>
+    <a class="icon" href="https://github.com/OpenVibes/hookmill" aria-label="Hookmill on GitHub"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 .7a11.5 11.5 0 0 0-3.64 22.4c.58.1.79-.25.79-.55v-2.1c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.5 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.55A11.5 11.5 0 0 0 12 .7Z"/></svg></a>
+    <a class="nav-cta" href="#setup">Set it up</a>
   </nav>
-  <a class="gh" href="https://github.com/OpenVibes/hookmill" aria-label="Hookmill on GitHub">
-    <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.67.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg>
-    <span>GitHub</span>
-  </a>
 </header>
 
 <main id="main">
-<section class="hero" id="top" aria-label="Introduction">
-  <canvas id="field" aria-hidden="true"></canvas>
-  <div class="hero-inner">
-    <div class="hero-copy">
-      <p class="pill"><span class="dot"></span>Open source · self-hosted · v0.1.0</p>
-      <h1>You shipped the <span class="swap" id="swap" aria-live="polite">build</span>.<br>Now say so.</h1>
-      <p class="lede">Hookmill takes what you made today, from commits and builds to films and notes, and turns it into post ideas in your own voice. When a post needs a poster, a banner or a clip, your own coding agents make it. <b>Your progress, milled into posts.</b></p>
-      <div class="ctas">
-        <a class="btn primary" href="https://github.com/OpenVibes/hookmill/releases/latest/download/Hookmill-android.apk">Get the Android app</a>
-        <a class="btn" href="https://github.com/OpenVibes/hookmill">View on GitHub</a>
-        <a class="btn ghost" href="#install">Install a server →</a>
-      </div>
+<section class="story" id="top" aria-label="Hookmill, the short story">
+  <div class="stage">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <div id="labels" aria-hidden="true"></div>
+    <div class="hero">
+      <h1><span>Your progress,</span> <span>milled into</span> <span><em>posts.</em></span></h1>
+      <p class="lede">Hookmill turns what you made today into posts for X, in your own words. It runs on your own server, and you press post.</p>
+      <div class="actions"><a class="btn" href="#setup">Set it up</a><a class="quiet" href="#film">Watch the film</a></div>
+      <p class="hint"><span id="counted" aria-live="polite">Go on, turn the crank.</span> <button type="button" id="turn">Turn it for me</button></p>
+      <img class="still" src="images/story/top.webp" width="1100" height="900" alt="A lemon-yellow mill with two eyes, a hook for a nose and a crank. Three finished posts stand in front of it.">
     </div>
+    <article class="step" data-step="pour">
+      <h2>Pour in the <em>day.</em></h2>
+      <p>Commits, builds, films, screenshots, notes. They come over from Daytrail, from your agents, or straight from you.</p>
+      <img class="still" src="images/story/pour.webp" width="1100" height="900" loading="lazy" alt="Commits, films, notes and parcels fall into the mill's hopper">
+    </article>
+    <article class="step" data-step="voice">
+      <h2>Ground in your <em>voice.</em></h2>
+      <p>A model on your own server writes each post from one thing you did. If it makes up a number, a name or a launch, the post is thrown away.</p>
+      <img class="still" src="images/story/voice.webp" width="1100" height="900" loading="lazy" alt="The mill's door is open. Between white rollers and a slide, everything is ground to crumbs.">
+    </article>
+    <article class="step" data-step="out">
+      <h2>See what each one is <em>about.</em></h2>
+      <p>Every post carries its app, its film and its words. Twenty of them, and you still know which is which.</p>
+      <img class="still" src="images/story/out.webp" width="1100" height="900" loading="lazy" alt="Six posts float in front of the mill, each with a film, an app icon and two lines of text">
+    </article>
+    <article class="step" data-step="tick">
+      <h2>Posted? <em>Tick it.</em></h2>
+      <p>One click and it’s in Completed. Changed your mind? Undo.</p>
+      <img class="still" src="images/story/tick.webp" width="1100" height="900" loading="lazy" alt="The posts get yellow tick marks, one after another">
+    </article>
+    <article class="step" data-step="clean">
+      <h2>The drawer empties <em>itself.</em></h2>
+      <p>Keep completed posts for good, or let them go after 7, 30 or 90 days. They wait in the trash first.</p>
+      <img class="still" src="images/story/clean.webp" width="1100" height="900" loading="lazy" alt="The ticked posts lie in the mill's drawer, next to a calendar that says 30 days">
+    </article>
+    <article class="step" data-step="start">
+      <h2>Nothing posts by <em>itself.</em></h2>
+      <p>Hookmill never asks for your X password. It opens the post box with your words in it, and the last click is yours.</p>
+      <div class="actions"><a class="btn" href="#setup">Set it up</a><a class="quiet" href="https://github.com/OpenVibes/hookmill">Read the code</a></div>
+    </article>
+  </div>
+</section>
 
-    <div class="mock" id="mock" aria-label="Live preview of the Hookmill web app">
-      <div class="mock-bar">
-        <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="mock-title"><img src="assets/icon.svg" width="14" height="14" alt="">Today</span>
-      </div>
-      <div class="mock-body">
-        <p class="m-kicker mono">Material · today</p>
-        <div class="hm-mat" id="mat"></div>
-        <div class="hm-gen"><span>Suggested posts</span><button class="hm-btn" id="gen" type="button">Generate ideas</button></div>
-        <div class="ideas" id="ideas"></div>
-        <div class="order" id="order">
-          <div>
-            <h4>Launch poster <span class="st" id="ost">queued</span></h4>
-            <div class="notes" id="notes"></div>
-          </div>
-          <div class="poster" id="poster" aria-hidden="true">
-            <svg viewBox="0 0 90 120"><rect width="90" height="120" fill="#161617"/><rect x="8" y="10" width="40" height="5" rx="1" fill="#EDE35B"/><rect x="8" y="20" width="62" height="3" rx="1" fill="#EDEDEA" opacity=".8"/><rect x="8" y="26" width="48" height="3" rx="1" fill="#EDEDEA" opacity=".8"/><rect x="8" y="42" width="74" height="54" rx="3" fill="#1D1D1F" stroke="#29292C"/><rect x="14" y="50" width="30" height="3" fill="#EDE35B"/><rect x="14" y="57" width="56" height="2" fill="#97979A"/><rect x="14" y="62" width="44" height="2" fill="#97979A"/><circle cx="68" cy="84" r="7" fill="#7BE0A6"/><rect x="8" y="104" width="30" height="3" rx="1" fill="#97979A"/></svg>
-          </div>
+<div class="calm">
+<section class="try" id="try" aria-labelledby="try-h">
+  <div class="wrap">
+    <h2 id="try-h">This list works. Tick something.</h2>
+    <div class="bench">
+      <div class="app" aria-label="A working copy of Hookmill's list">
+        <div class="tabs" role="tablist" aria-label="Posts">
+          <button type="button" role="tab" data-tab="todo" aria-selected="true">To post <b></b></button>
+          <button type="button" role="tab" data-tab="done" aria-selected="false">Completed <b></b></button>
+          <button type="button" role="tab" data-tab="trash" aria-selected="false">Trash <b></b></button>
         </div>
+        <ul id="rows"></ul>
+        <p id="none" hidden></p>
+        <div id="toast" role="status"><span></span><button type="button">Undo</button></div>
+      </div>
+      <div class="knobs">
+        <p id="clean-h">Move completed posts to the trash after</p>
+        <div class="days" role="radiogroup" aria-labelledby="clean-h"><button type="button" role="radio" aria-checked="false" data-days="0">Never</button><button type="button" role="radio" aria-checked="false" data-days="7">7 days</button><button type="button" role="radio" aria-checked="true" data-days="30">30 days</button></div>
+        <button type="button" class="btn small" id="later">Let 30 days pass</button>
+        <p class="fine" id="later-say" aria-live="polite">The six apps are made up. So are the films.</p>
       </div>
     </div>
   </div>
 </section>
 
-<section class="marquee" aria-label="Works with">
-  <div class="track">
-    <div class="row"><span>Daytrail</span><span>Codex</span><span>Claude Code</span><span>Ollama</span><span>FFmpeg</span><span>Remotion</span><span>Playwright</span><span>Pillow</span><span>Android share sheet</span><span>MCP</span><span>Linux</span><span>macOS</span></div>
-    <div class="row" aria-hidden="true"><span>Daytrail</span><span>Codex</span><span>Claude Code</span><span>Ollama</span><span>FFmpeg</span><span>Remotion</span><span>Playwright</span><span>Pillow</span><span>Android share sheet</span><span>MCP</span><span>Linux</span><span>macOS</span></div>
+<section class="inside" id="inside" aria-labelledby="inside-h">
+  <div class="wrap">
+    <h2 id="inside-h">What’s inside the mill.</h2>
+    <ul class="tiles">
+      <li class="tile" id="material" style="--c:#ee6a3c;--t:#2a1208">
+        <button type="button" class="face" aria-haspopup="dialog"><i><img src="images/things/material.webp" alt="" width="200" height="200" loading="lazy"></i><b>Material</b><span>What you made today</span></button>
+        <div class="detail"><div class="say"><h3>Material</h3><ul><li>A <a href="https://github.com/OpenVibes/daytrail">Daytrail</a> server hands over each day’s commits, builds, films and screenshots, every 30 minutes.</li><li>Write a note, upload a picture, or let an agent add something.</li><li>No Daytrail? Hookmill works without it.</li></ul></div><div class="media"><img class="shot" src="images/screens/today.webp" width="1600" height="1000" loading="lazy" alt="The Today page: the day's material with a picture, and suggested posts beside it"></div></div>
+      </li>
+      <li class="tile" id="ideas" style="--c:#f2e14a;--t:#1b1d17">
+        <button type="button" class="face" aria-haspopup="dialog"><i><img src="images/things/ideas.webp" alt="" width="200" height="200" loading="lazy"></i><b>Ideas</b><span>From one thing you did</span></button>
+        <div class="detail"><div class="say"><h3>Ideas</h3><ul><li>Launch posts, progress notes, one-liners and threads, written by a local model through Ollama.</li><li>Each idea comes from one item of your material, so it stays with the facts.</li><li>No model on your server? There are templates.</li></ul></div><div class="media"><img class="shot" src="images/screens/ideas.webp" width="1600" height="1000" loading="lazy" alt="Suggested posts, each with buttons to order media, keep it as a post or dismiss it"></div></div>
+      </li>
+      <li class="tile" id="voice" style="--c:#efa7b8;--t:#4a1024">
+        <button type="button" class="face" aria-haspopup="dialog"><i><img src="images/things/voice.webp" alt="" width="200" height="200" loading="lazy"></i><b>Voice</b><span>Sounds like you</span></button>
+        <div class="detail"><div class="say"><h3>Voice</h3><ul><li>Say how you write, and paste a few posts you like.</li><li>Pick the language, how many emoji are too many, and whether hashtags are allowed.</li><li>Every idea and every order an agent takes starts from it.</li></ul></div><div class="media"><img class="shot" src="images/screens/voice.webp" width="1600" height="1000" loading="lazy" alt="The Voice page with a writing profile and example posts"></div></div>
+      </li>
+      <li class="tile" id="counter" style="--c:#7cc7a0;--t:#0d3322">
+        <button type="button" class="face" aria-haspopup="dialog"><i><img src="images/things/counter.webp" alt="" width="200" height="200" loading="lazy"></i><b>Counter</b><span>Counts the way X does</span></button>
+        <div class="detail"><div class="say"><h3>Counter</h3><ul><li>A link is 23 characters, most emoji are 2, and a post holds 280.</li><li>Threads count part by part, and you can change their order.</li><li>Up to four pictures or one film. The last 20 versions stay.</li></ul></div><div class="media"><img class="shot" src="images/screens/post.webp" width="1600" height="1000" loading="lazy" alt="A post about Tidebook with its film, its text and a counter ring"></div></div>
+      </li>
+      <li class="tile" id="orders" style="--c:#5fb7e8;--t:#062a40">
+        <button type="button" class="face" aria-haspopup="dialog"><i><img src="images/things/orders.webp" alt="" width="200" height="200" loading="lazy"></i><b>Orders</b><span>Agents make the media</span></button>
+        <div class="detail"><div class="say"><h3>Orders</h3><ul><li>Ask for a poster, a banner, a card or a clip in plain words.</li><li>A runner on your computer hands the brief to Codex or Claude Code.</li><li>What they make comes back on the post. You look first.</li></ul></div><div class="media"><img class="shot" src="images/screens/order.webp" width="1600" height="1000" loading="lazy" alt="A finished order with its brief, the runner's notes and the poster"></div></div>
+      </li>
+      <li class="tile" id="calendar" style="--c:#f4b14a;--t:#3b2203">
+        <button type="button" class="face" aria-haspopup="dialog"><i><img src="images/things/calendar.webp" alt="" width="200" height="200" loading="lazy"></i><b>Calendar</b><span>A day for every post</span></button>
+        <div class="detail"><div class="say"><h3>Calendar</h3><ul><li>Give a post a day, and it goes to the top of the list.</li><li>What’s late turns red. Nobody nags you.</li><li>Every day shows the films and icons of what’s planned.</li></ul></div><div class="media"><img class="shot" src="images/screens/calendar.webp" width="1600" height="1000" loading="lazy" alt="The calendar with planned and posted posts as small stills"></div></div>
+      </li>
+      <li class="tile" id="phone" style="--c:#b8a5ec;--t:#22124f">
+        <button type="button" class="face" aria-haspopup="dialog"><i><img src="images/things/phone.webp" alt="" width="200" height="200" loading="lazy"></i><b>Phone</b><span>Share film and words</span></button>
+        <div class="detail pair"><div class="say"><h3>Phone</h3><ul><li>The Android app has the same list, the same tick and the same trash.</li><li>Share puts the words and the film into the X app together.</li><li>For a thread, it hands over one part at a time.</li></ul><p><a class="btn small" href="https://github.com/OpenVibes/hookmill/releases/latest/download/Hookmill-android.apk">Get the Android app</a></p></div><div class="media"><div class="phone"><img src="images/screens/phone-list.webp" width="540" height="1200" loading="lazy" alt="The list on a phone, with films, app icons and ticks"></div><div class="phone"><img src="images/screens/phone-post.webp" width="540" height="1200" loading="lazy" alt="One post on a phone with its film and Share to X"></div></div></div>
+      </li>
+      <li class="tile" id="agents" style="--c:#1b1d17;--t:#f2e14a">
+        <button type="button" class="face" aria-haspopup="dialog"><i><img src="images/things/agents.webp" alt="" width="200" height="200" loading="lazy"></i><b>Agents</b><span>23 tools over MCP</span></button>
+        <div class="detail"><div class="say"><h3>Agents</h3><ul><li>Claude Code, Codex or any MCP client can read your voice, add material and write posts.</li><li>Keys can be read-only.</li><li>Everything they change is logged, and you can undo it.</li></ul></div><div class="media"><img class="shot" src="images/screens/settings.webp" width="1600" height="1000" loading="lazy" alt="Settings with access keys for agents and the clean-up choices"></div></div>
+      </li>
+    </ul>
   </div>
 </section>
 
-<section class="stats" aria-label="Numbers">
-  <div><b data-to="280">0</b><p>characters per part, counted the way the post box counts them: links as 23, most emoji as 2</p></div>
-  <div><b data-to="0">0</b><p>posts sent on its own. You press post, every time</p></div>
-  <div><b data-to="4">0</b><p>images or one video per draft, the same limits as the post itself</p></div>
-  <div><b data-to="2">0</b><p>coding agents that can take an order today: Codex and Claude Code</p></div>
-</section>
-
-<section class="features" id="features" aria-label="Features">
-  <p class="kicker mono">What you get</p>
-  <h2>The building is done. The posting shouldn’t take longer.</h2>
-  <p class="sub">Hookmill keeps everything you could post about in one place, suggests what to say, and gets the pictures made while you keep building.</p>
-  <div class="cards">
-    <article class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/></svg></div><h3>Material from wherever you work</h3><p>Pull each day’s story, builds and films from a Daytrail server, or add notes and uploads. Agents can drop material in over MCP.</p></article>
-    <article class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg></div><h3>Ideas in your own voice</h3><p>A local model on your server writes launch posts, progress notes and one-liners from your voice profile and the facts in your material, nothing invented.</p></article>
-    <article class="card"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8"/></svg></div><h3>Drafts with a real counter</h3><p>A live ring per part that counts like the post box does, threads you can reorder, attached media within the limits, and the last 20 revisions.</p></article>
-    <article class="card"><div class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 15l5-5 4 4 3-3 4 4"/></svg></div><h3>Orders your agents fill</h3><p>Ask for a poster, a banner or a 15 s clip. A runner on your machine hands the brief to Codex or Claude Code, and the files land back as assets.</p></article>
-    <article class="card"><div class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M12 7v7M9 11l3 3 3-3"/></svg></div><h3>Post from your phone</h3><p>The Android app shares the text and the media straight into the X app, one part at a time for threads. On the web, Post on X opens the post box.</p></article>
-    <article class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13 6l-2 12"/></svg></div><h3>Built for agents too</h3><p>An MCP server lets any agent read your voice, add material, write drafts and take orders. Every change is logged and can be undone.</p></article>
+<section class="film" id="film" aria-labelledby="film-h">
+  <div class="wrap">
+    <h2 id="film-h">One day, one turn of the crank.</h2>
+    <div class="film-stage" id="film-stage">
+      <video id="film-video" preload="none" playsinline poster="assets/film-poster.jpg" width="1920" height="1080"><source src="https://github.com/OpenVibes/hookmill/releases/latest/download/Hookmill_demo.mp4" type="video/mp4"></video>
+      <button type="button" class="film-play" id="film-play" aria-label="Play the film, 45 seconds"><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path fill="currentColor" d="M8 5.2v13.6c0 .9 1 1.4 1.7.9l9.6-6.8c.6-.4.6-1.4 0-1.8L9.7 4.3C9 3.8 8 4.3 8 5.2Z"/></svg></button>
+      <p class="fine" id="film-err" hidden>The film won’t load here. <a href="https://github.com/OpenVibes/hookmill/releases/latest">It’s on GitHub, too.</a></p>
+    </div>
   </div>
 </section>
 
-<section class="film" aria-label="Launch film" id="film">
-  <p class="kicker mono">One minute</p>
-  <h2>Watch a day turn into a post.</h2>
-  <video controls preload="none" playsinline poster="assets/Hookmill_demo_poster.jpg" width="1920" height="1080">
-    <source src="https://github.com/OpenVibes/hookmill/releases/latest/download/Hookmill_demo.mp4" type="video/mp4">
-  </video>
-</section>
-
-<section class="screens" id="screens" aria-label="Screens">
-  <p class="kicker mono">Screens</p>
-  <h2>From a quiet commit to a finished post.</h2>
-  <div class="tabs" role="tablist" aria-label="Screenshots">
-    <button role="tab" aria-selected="true" data-shot="today">Today</button>
-    <button role="tab" aria-selected="false" data-shot="draft">Draft</button>
-    <button role="tab" aria-selected="false" data-shot="order">Order</button>
-    <button role="tab" aria-selected="false" data-shot="assets">Assets</button>
-    <button role="tab" aria-selected="false" data-shot="voice">Voice</button>
-    <button role="tab" aria-selected="false" data-shot="drafts">Board</button>
-  </div>
-  <figure class="frame">
-    <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span class="mono">my-server:8930/app</span></div>
-    <img id="shot" src="assets/shots/today.webp" width="1800" height="1125" loading="lazy" alt="The Today page: the day's material with its story and a picture, and suggested posts with their angle, a media hint and Order it, Keep as draft and Dismiss.">
-  </figure>
-  <p class="note">Screenshots come from Hookmill’s built-in demo: made-up projects, material and posts.</p>
-</section>
-
-<section class="how" id="how" aria-label="How it works">
-  <p class="kicker mono">How it works</p>
-  <h2>Your agents do the making. You do the posting.</h2>
-  <div class="wire">
-    <div class="node"><b>What you made</b><span>Daytrail, notes, uploads, agents over MCP</span></div>
-    <div class="link" aria-hidden="true"><i></i></div>
-    <div class="node accent"><b>Hookmill server</b><span>FastAPI + SQLite, a local model via Ollama</span></div>
-    <div class="link" aria-hidden="true"><i></i></div>
-    <div class="node"><b>Runner + you</b><span>Codex or Claude Code make media; you post</span></div>
-  </div>
-  <div class="facts">
-    <div><h3>Nothing posts by itself</h3><p>There is no X login and no posting API. The web opens the post box with your text; the phone hands text and files to the share sheet.</p></div>
-    <div><h3>Agents run on your machine</h3><p>The runner starts the agent you already use, in its own folder per order, with a written brief and a time limit. Leases recover a crashed run.</p></div>
-    <div><h3>Your server, your network</h3><p>Ideas come from a model on your own GPU. It speaks plain HTTP, so keep it on Tailscale or WireGuard, closed to the internet.</p></div>
-  </div>
-</section>
-
-<section class="install" id="install" aria-label="Install">
-  <p class="kicker mono">Install</p>
-  <h2>Three steps to your first post.</h2>
-  <ol class="steps">
-    <li><h3>Run the server</h3><p>You need Docker with Compose v2.</p>
-      <div class="code"><pre><code>git clone https://github.com/OpenVibes/hookmill
-cd hookmill/server && docker compose up -d --build</code></pre><button class="copy" type="button">Copy</button></div>
-      <p>Open <code>http://&lt;server&gt;:8930/app/</code> and create the owner account.</p></li>
-    <li><h3>Add a runner</h3><p>On a machine where Codex or Claude Code is signed in, with a key from Settings → AI access:</p>
-      <div class="code"><pre><code>curl -fsS http://&lt;server&gt;:8930/runner.py -o ~/.local/bin/hookmill-runner
+<section class="setup" id="setup" aria-labelledby="setup-h">
+  <div class="wrap">
+    <h2 id="setup-h">Put one in your kitchen.</h2>
+    <p class="lede">You need a computer that stays on, with Docker. Everything else comes along.</p>
+    <ol class="ways">
+      <li><h3>Start the mill</h3><div class="cmd"><pre>git clone https://github.com/OpenVibes/hookmill
+cd hookmill/server
+docker compose up -d --build</pre></div><p>Open <code>http://your-server:8930/app/</code> and make the first account. It’s the owner’s.</p></li>
+      <li><h3>Let agents take orders</h3><div class="cmd"><pre>mkdir -p ~/.local/bin
+curl -fsS http://your-server:8930/runner.py -o ~/.local/bin/hookmill-runner
 chmod +x ~/.local/bin/hookmill-runner
-hookmill-runner login http://&lt;server&gt;:8930 --key hmk_…
-hookmill-runner install-service</code></pre><button class="copy" type="button">Copy</button></div></li>
-    <li><h3>Bring your material</h3><p>Add a Daytrail server under Sources, or write a note. Then press Generate ideas. Want to look first?</p>
-      <div class="code"><pre><code>pip install . && hookmill demo --port 8931</code></pre><button class="copy" type="button">Copy</button></div></li>
-  </ol>
-</section>
-
-<section class="final" aria-label="Get Hookmill">
-  <h2>Ship it. Then say so.</h2>
-  <div class="ctas">
-    <a class="btn dark" href="#install">Install a server</a>
-    <a class="btn outline" href="https://github.com/OpenVibes/hookmill">Star it on GitHub</a>
+~/.local/bin/hookmill-runner login http://your-server:8930 --key hmk_…
+~/.local/bin/hookmill-runner install-service</pre></div><p>On a computer where Codex or Claude Code is signed in. The key is under Settings.</p></li>
+      <li><h3>Or just look around</h3><div class="cmd"><pre>pip install ./hookmill
+hookmill demo --port 8931</pre></div><p>A full Hookmill with made-up apps. It’s gone when you close it.</p></li>
+    </ol>
+    <p class="fine">It speaks plain HTTP. Keep it on Tailscale, WireGuard or your own network, and closed to the internet.</p>
   </div>
 </section>
+
+<footer>
+  <div class="wrap">
+    <p class="last">Ship it. Then say so.</p>
+    <p class="foot"><a class="brand" href="#top"><img src="assets/icon.svg" alt="" width="30" height="30" loading="lazy">Hookmill</a> <span>MIT licensed. Part of <a href="https://github.com/OpenVibes">OpenVibes</a>.</span> <span>X, Codex, Claude Code and Ollama belong to their owners. Hookmill has nothing to do with them.</span></p>
+  </div>
+</footer>
+</div>
 </main>
 
-<footer class="foot">
-  <div class="brand"><img src="assets/icon.svg" width="22" height="22" alt=""><span>Hookmill</span></div>
-  <p>MIT licensed. Part of OpenVibes.</p>
-  <p class="small">X, Codex, Claude Code and the other tools named here belong to their owners; Hookmill isn’t affiliated with them.</p>
-  <a href="https://github.com/OpenVibes/hookmill">GitHub</a>
-</footer>
-<script src="app.js" defer></script>
+<dialog class="page-open" id="page-open">
+  <div class="po-cover" id="po-cover"></div>
+  <div class="po-bar"><button type="button" data-go="-1" aria-label="Previous"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg></button><button type="button" data-go="1" aria-label="Next"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></button><button type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <div class="po-in" id="po-in" tabindex="-1"></div>
+  <div class="po-skin" id="po-skin" aria-hidden="true"></div>
+</dialog>
 </body>
 </html>

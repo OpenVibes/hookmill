@@ -3,92 +3,31 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#0E0E0F" />
+    <meta name="theme-color" content="#216048" />
     <link rel="icon" href="/icon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <title>Hookmill — Your progress, milled into posts.</title>
+    <title>Hookmill: your progress, milled into posts</title>
     <style>
-      * {
-        box-sizing: border-box;
-      }
-      body {
-        margin: 0;
-        color: #ededea;
-        background: #0e0e0f;
-        font:
-          16px/1.55 Inter,
-          Arial,
-          sans-serif;
-      }
-      header,
-      main,
-      footer {
-        max-width: 1050px;
-        margin: auto;
-        padding: 24px 6vw;
-      }
-      header {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        border-bottom: 1px solid #29292c;
-        font-size: 23px;
-        letter-spacing: -1.4px;
-        font-weight: 700;
-      }
-      header img {
-        width: 36px;
-      }
-      main {
-        padding-top: clamp(55px, 12vh, 140px);
-        padding-bottom: 8vh;
-      }
-      h1 {
-        font-size: clamp(58px, 8vw, 106px);
-        line-height: 0.96;
-        letter-spacing: -0.075em;
-        font-weight: 550;
-        margin: 0 0 35px;
-      }
-      h1 span {
-        color: #ede35b;
-      }
-      p {
-        color: #aaa;
-        line-height: 1.75;
-        margin: 0;
-      }
-      a {
-        display: inline-flex;
-        gap: 30px;
-        align-items: center;
-        margin-top: 28px;
-        background: #ede35b;
-        color: #161617;
-        padding: 10px 18px;
-        border-radius: 4px;
-        text-decoration: none;
-        font-weight: bold;
-        font-size: 14px;
-      }
-      footer {
-        border-top: 1px solid #29292c;
-        font-size: 12px;
-        color: #97979a;
-      }
+      @font-face { font-family: "Bricolage Grotesque"; src: url(/app/fonts/bricolage-grotesque.woff2) format("woff2"); font-weight: 200 900; font-display: swap; }
+      @font-face { font-family: "Instrument Sans"; src: url(/app/fonts/instrument-sans.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 4vw; padding: 40px max(32px, calc(50vw - 620px)); background: #216048; color: #f8f4e4; font: 500 19px/1.5 "Instrument Sans", system-ui, sans-serif; }
+      h1 { margin: 0; font: 650 clamp(44px, 5.8vw, 92px)/0.98 "Bricolage Grotesque", system-ui, sans-serif; letter-spacing: -0.045em; }
+      h1 span { color: #f2e14a; }
+      p { margin: 24px 0 0; max-width: 26em; }
+      a { display: inline-block; margin-top: 32px; padding: 15px 26px; border-radius: 14px; background: #f2e14a; box-shadow: 0 5px 0 #b9a81f; color: #1b1d17; font-weight: 650; text-decoration: none; }
+      a:active { transform: translateY(4px); box-shadow: 0 1px 0 #b9a81f; }
+      a:focus-visible { outline: 3px solid #f8f4e4; outline-offset: 4px; }
+      img { width: 100%; height: auto; border-radius: 28px; }
+      @media (max-width: 760px) { body { grid-template-columns: 1fr; align-content: center; gap: 28px; padding: 32px 22px; } }
     </style>
   </head>
   <body>
-    <header><img src="/icon.svg" alt="" />Hookmill</header>
     <main>
-      <h1>Your progress,<br /><span>milled into posts.</span></h1>
-      <p>
-        Collect the notes, commits and artefacts behind your work.<br />Turn
-        them into posts in your own voice.<br />Give your runner a brief for the
-        print, banner or film to go with it.
-      </p>
-      <a href="/app/">Open the app <span aria-hidden="true">↗</span></a>
+      <h1>Your progress, milled into <span>posts.</span></h1>
+      <p>This is your own Hookmill. What you made goes in, posts in your words come out, and you press post.</p>
+      <a href="/app/">Open the app</a>
     </main>
-    <footer>Self-hosted publishing studio</footer>
+    <img src="/mill.webp" width="1100" height="900" alt="A lemon yellow hand mill with two eyes, and three finished posts in front of it." />
   </body>
 </html>

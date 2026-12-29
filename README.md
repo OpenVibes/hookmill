@@ -20,14 +20,23 @@
 </p>
 
 <p align="center">
-  <img src="site/assets/shots/today.webp" width="900" alt="The Today page: the day's material with its story and a picture, and suggested posts with their angle, a media hint and Order it, Keep as draft and Dismiss.">
+  <a href="https://hookmill.servewell.site/"><img src="site/assets/og.jpg" width="900" alt="A lemon yellow hand mill with two eyes and a hook for a nose. Three finished posts stand in front of it, each with its film, its app and its words."></a>
 </p>
 
 You shipped something today. Posting about it means finding the build number, picking a screenshot, making a banner that doesn't look like a template, and writing three lines that don't sound like a press release. By then it's tomorrow.
 
 Hookmill collects what you made, suggests what to say in your own voice, and keeps your drafts honest with a counter that counts the way the post box does. When a post needs media, you place an order: a runner on your machine hands a written brief to Codex or Claude Code, and the poster, banner or clip comes back attached to a draft. You read it, change what you like, and post it yourself.
 
+<p align="center">
+  <img src="site/images/screens/post.webp" width="900" alt="The posts page: a list where every post has a tick box, a still of its film, the icon and name of its app and its words. Next to it the open post with its counter and its film.">
+</p>
+
 ## What it does
+
+**A list you can work through**
+- **See what each post is about.** Every post shows the icon and name of its app, a still of its film or picture, and its words. The still is picked from the whole film, never its black first frame; point at it and a few seconds play.
+- **Tick it when it's out.** One click moves a post to Completed, with an undo. Delete what you don't need: it waits in the trash and can come back.
+- **Let it tidy itself.** In Settings, move completed posts to the trash after 7, 30 or 90 days (off unless you turn it on). The trash empties itself after 30 days, or never.
 
 **Material**
 - **From Daytrail.** Add a [Daytrail](https://github.com/OpenVibes/daytrail) server and a read-only key under Sources. Hookmill pulls each day's story, projects, builds, films, screenshots and commits every 30 minutes, with thumbnails stored locally.
@@ -45,23 +54,23 @@ Hookmill collects what you made, suggests what to say in your own voice, and kee
 
 **Posting**
 - **On the web**, Post on X opens the post box with your text, then asks for the post's link to mark it posted.
-- **On Android**, Share sends the text and the media straight into the X app (or any app), one part at a time for a thread.
+- **On Android**, the same list with the same tick and trash. Share sends the text and the media straight into the X app (or any app), one part at a time for a thread.
 
 <table>
   <tr>
-    <td><img src="site/assets/shots/draft.webp" alt="The draft editor: post text with a live 280-character ring, an attached image, a plain post preview and Copy text, Share and Post on X."></td>
-    <td><img src="site/assets/shots/order.webp" alt="A finished order: the brief, the runner's notes and the poster the agent made."></td>
+    <td><img src="site/images/screens/ideas.webp" alt="The Today page: suggested posts, each with its angle, the reason for it and a media hint."></td>
+    <td><img src="site/images/screens/order.webp" alt="A finished order: the brief, the runner's notes and the film the agent made."></td>
   </tr>
   <tr>
-    <td align="center"><sub>Draft</sub></td>
+    <td align="center"><sub>Ideas</sub></td>
     <td align="center"><sub>Order</sub></td>
   </tr>
   <tr>
-    <td><img src="site/assets/shots/assets.webp" alt="The Assets page: a grid of posters and a clip with kind and order filters."></td>
-    <td><img src="site/assets/shots/voice.webp" alt="The Voice page: the writing rules and example posts every suggestion follows."></td>
+    <td><img src="site/images/screens/calendar.webp" alt="The calendar: a month of planned and posted days with the picture of each post."></td>
+    <td><img src="site/images/screens/voice.webp" alt="The Voice page: the writing rules and example posts every idea follows."></td>
   </tr>
   <tr>
-    <td align="center"><sub>Assets</sub></td>
+    <td align="center"><sub>Calendar</sub></td>
     <td align="center"><sub>Voice</sub></td>
   </tr>
 </table>
@@ -131,7 +140,7 @@ Hookmill speaks MCP (streamable HTTP) at `/mcp` with a `hmk_` key. **Settings â†
 claude mcp add --transport http hookmill http://<server>:8930/mcp --header "Authorization: Bearer hmk_..."
 ```
 
-Tools: `overview`, `get_voice`, `get_material`, `add_material`, `suggest_posts`, `list_suggestions`, `list_drafts`, `create_draft`, `update_draft`, `queue_order`, `next_order`, `order_note`, `finish_order`, `list_assets`, `list_orders`, `get_order`, `changes`, `start_upload`, `finish_upload`. So an agent can draft a post about what it just finished, or work through orders itself without the runner. The full API and the runner protocol are in [CONTRACT.md](CONTRACT.md).
+Tools: `overview`, `get_voice`, `get_material`, `add_material`, `suggest_posts`, `list_suggestions`, `list_drafts`, `create_draft`, `update_draft`, `trash_drafts`, `restore_drafts`, `list_apps`, `save_app`, `queue_order`, `next_order`, `order_note`, `finish_order`, `list_assets`, `list_orders`, `get_order`, `changes`, `start_upload`, `finish_upload`. So an agent can draft a post about what it just finished, or work through orders itself without the runner. The full API and the runner protocol are in [CONTRACT.md](CONTRACT.md).
 
 ### What happened, and alerts
 
@@ -164,7 +173,7 @@ With `NOTIFY_URL` and `NOTIFY_KEY` set, Hookmill posts an alert for each change 
 | Platform | What it is |
 |---|---|
 | Web | The full app at `/app/`, served by the server |
-| Android | Today and ideas, drafts with the counter, orders, assets, share to X, Hookmill in the share sheet, order notifications. `Hookmill-android.apk` on the [latest release](https://github.com/OpenVibes/hookmill/releases/latest) |
+| Android | Posts with their app and film, a tick, Completed and Trash; today and ideas, the counter, orders, assets, share to X, Hookmill in the share sheet, order notifications. `Hookmill-android.apk` on the [latest release](https://github.com/OpenVibes/hookmill/releases/latest) |
 | Runner | `hookmill-runner`, one file, macOS and Linux |
 
 ## Development
@@ -180,7 +189,7 @@ hookmill_server/   FastAPI app, runner.py, idea writer, MCP tools, demo
 hookmill_server/web/app/   web app      web/landing/   small landing page
 android/           Kotlin + Jetpack Compose app
 server/            Dockerfile, docker-compose.yml, deploy.sh
-site/              the website
+site/              the website: a 3D page without a build step (three.js is vendored)
 tests/             pytest
 ```
 
