@@ -7,6 +7,9 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -49,14 +52,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -213,11 +212,9 @@ fun DraftsScreen(model: AppModel) {
             } else {
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 6.dp, end = 6.dp, bottom = 20.dp)) {
                     items(shown, key = { "$tab-${it.id}" }) { d ->
-                        Box(Modifier.animateItem()) {
-                            when (tab) {
-                                PostTab.TRASH -> PostRow(model, d, tab, onDelete = { sure = listOf(d.id) })
-                                else -> SwipeAway(model, d) { PostRow(model, d, tab) }
-                            }
+                        // Sliding a post sideways does nothing. Without this it would count as a tap and open the post.
+                        Box(Modifier.animateItem().draggable(rememberDraggableState {}, Orientation.Horizontal)) {
+                            PostRow(model, d, tab, onDelete = { sure = listOf(d.id) })
                         }
                     }
                 }
@@ -260,30 +257,8 @@ fun DaysRow(title: String, days: Int, onDays: (Int) -> Unit) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SwipeAway(model: AppModel, d: Draft, content: @Composable () -> Unit) {
-    val state = rememberSwipeToDismissBoxState(
-        confirmValueChange = {
-            if (it == SwipeToDismissBoxValue.EndToStart) model.trashDrafts(listOf(d.id))
-            it == SwipeToDismissBoxValue.EndToStart
-        },
-        positionalThreshold = { it * 0.42f },
-    )
-    LaunchedEffect(model.trashFailed) { if (state.currentValue != SwipeToDismissBoxValue.Settled) state.reset() }
-    SwipeToDismissBox(
-        state = state,
-        enableDismissFromStartToEnd = false,
-        backgroundContent = {
-            Box(Modifier.fillMaxSize().clip(CardRadius).background(C.dangerSoft).padding(end = 24.dp), contentAlignment = Alignment.CenterEnd) {
-                Icon(Icons.Outlined.DeleteOutline, contentDescription = "Move to trash", tint = C.danger)
-            }
-        },
-    ) { Box(Modifier.background(C.bg)) { content() } }
-}
-
-@Composable
-private fun PostRow(model: AppModel, d: Draft, tab: PostTab, onDelete: () -> Unit = {}) {
+private fun PostRow(model: AppModel, d: Draft, tab: PostTab, onDelete: () -> Unit) {
     val quiet = tab != PostTab.TO_POST
     Row(
         Modifier
@@ -318,6 +293,11 @@ private fun PostRow(model: AppModel, d: Draft, tab: PostTab, onDelete: () -> Uni
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
+        }
+        if (tab == PostTab.COMPLETED) {
+            IconButton(onClick = { model.trashDrafts(listOf(d.id)) }, modifier = Modifier.size(38.dp)) {
+                Icon(Icons.Outlined.DeleteOutline, contentDescription = "Move to trash", tint = C.muted, modifier = Modifier.size(20.dp))
+            }
         }
         if (tab == PostTab.TRASH) {
             IconButton(onClick = { model.restoreDrafts(listOf(d.id)) }, modifier = Modifier.size(38.dp)) {

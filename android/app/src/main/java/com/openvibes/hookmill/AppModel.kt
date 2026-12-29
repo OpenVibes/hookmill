@@ -71,7 +71,6 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     var trash by mutableStateOf<List<Draft>>(emptyList())
     var apps by mutableStateOf<List<PostApp>>(emptyList())
     var prefs by mutableStateOf<ServerSettings?>(null)
-    var trashFailed by mutableStateOf(0)
     var drafts by mutableStateOf<List<Draft>>(emptyList())
     var loadingDrafts by mutableStateOf(false)
     var draftsError by mutableStateOf<String?>(null)
@@ -612,7 +611,6 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             } catch (e: ApiException) {
                 val words = onApiError(e)
                 if (!quiet) say(words)
-                trashFailed++
             }
         }
     }
