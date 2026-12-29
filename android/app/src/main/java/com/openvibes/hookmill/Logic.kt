@@ -521,3 +521,44 @@ fun normalizeUploadFilename(rawName: String, mime: String?, headerBytes: ByteArr
     }
     return "$stem$mimeExt"
 }
+
+// ---------------------------------------------------------------- the list of posts
+
+enum class PostTab(val label: String) { TO_POST("To post"), COMPLETED("Completed"), TRASH("Trash") }
+
+/** The posts of a tab in the order they are worked through: planned ones by date, then the newest, skipped ones last. */
+fun postsFor(tab: PostTab, drafts: List<Draft>, trash: List<Draft>, appId: Long? = null): List<Draft> {
+    val rows = when (tab) {
+        PostTab.TRASH -> trash.sortedWith(compareByDescending<Draft> { it.deletedAt.orEmpty() }.thenByDescending { it.id })
+        PostTab.COMPLETED -> drafts.filter { it.isDone }
+            .sortedWith(compareByDescending<Draft> { it.postedAt.orEmpty() }.thenByDescending { it.id })
+        PostTab.TO_POST -> drafts.filterNot { it.isDone }.sortedWith(
+            compareBy<Draft> { if (it.status == "skipped") 2 else if (it.plannedFor != null) 0 else 1 }
+                .thenBy { it.plannedFor.orEmpty() }
+                .thenByDescending { it.id }
+        )
+    }
+    return if (appId == null) rows else rows.filter { (it.app?.id ?: 0L) == appId }
+}
+
+/** "Tomorrow", "Yesterday" or "Fri 2 Jan", and whether that day has passed (-1), is today (0) or is ahead (1). */
+fun plannedWords(day: String, today: String): Pair<String, Int> {
+    val n = try {
+        java.time.temporal.ChronoUnit.DAYS.between(java.time.LocalDate.parse(today), java.time.LocalDate.parse(day))
+    } catch (_: Exception) {
+        return day to 1
+    }
+    val words = when (n) {
+        0L -> "Today"
+        1L -> "Tomorrow"
+        -1L -> "Yesterday"
+        else -> java.time.LocalDate.parse(day)
+            .format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM", java.util.Locale.ENGLISH))
+    }
+    return words to n.compareTo(0L).coerceIn(-1, 1)
+}
+
+fun filmLength(seconds: Double): String {
+    val s = Math.round(seconds)
+    return "${s / 60}:${(s % 60).toString().padStart(2, '0')}"
+}

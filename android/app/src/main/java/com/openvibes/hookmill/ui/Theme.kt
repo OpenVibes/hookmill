@@ -6,23 +6,25 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import com.openvibes.hookmill.R
 
 /**
  * Dark-only palette matching Hookmill's web tokens (`style.css`):
  * flat surfaces, 8 dp radii, lemon accent (#EDE35B), no gradients or glows.
  */
 object C {
-    val bg = Color(0xFF0E0E0F)
-    val surface = Color(0xFF161617)
-    val raised = Color(0xFF1D1D1F)
-    val line = Color(0xFF29292C)
-    val line2 = Color(0xFF38383A)
-    val text = Color(0xFFEDEDEA)
-    val muted = Color(0xFF97979A)
-    val faint = Color(0xFF636366)
+    val bg = Color(0xFF111110)
+    val surface = Color(0xFF1A1A18)
+    val raised = Color(0xFF242421)
+    val line = Color(0xFF2D2D29)
+    val line2 = Color(0xFF45453F)
+    val text = Color(0xFFF3F2EA)
+    val muted = Color(0xFF9B9A8F)
+    val faint = Color(0xFF6A695F)
 
     val accent = Color(0xFFEDE35B)
     val accentInk = Color(0xFF181810)
@@ -64,6 +66,9 @@ object C {
 }
 
 val Mono = FontFamily.Monospace
+
+/** Bricolage Grotesque (OFL), the headings of the web app. */
+val Head = FontFamily(Font(R.font.bricolage, FontWeight.SemiBold))
 
 @Composable
 fun HookmillTheme(content: @Composable () -> Unit) {

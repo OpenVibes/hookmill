@@ -77,6 +77,20 @@ data class Revision(
     val at: String,
 )
 
+/** An app posts are about; its icon and name stand beside each of them. */
+data class PostApp(val id: Long, val name: String, val icon: String?, val drafts: Int = 0)
+
+/** As much of a file as a list needs to show it. */
+data class Media(
+    val id: Long,
+    val kind: String,
+    val name: String,
+    val thumb: String?,
+    val duration: Double?,
+) {
+    val isVideo: Boolean get() = kind == "video"
+}
+
 data class Draft(
     val id: Long,
     val text: String,
@@ -94,7 +108,12 @@ data class Draft(
     val chars: List<Int>,
     val over: List<Boolean>,
     val createdAt: String,
+    val app: PostApp? = null,
+    val media: List<Media> = emptyList(),
+    val deletedAt: String? = null,
 ) {
+    val isDone: Boolean
+        get() = status == "posted"
     val effectiveParts: List<String>
         get() = if (parts.isNotEmpty()) parts else listOf(text)
     val isThread: Boolean
@@ -210,6 +229,8 @@ data class Runner(
 data class ServerSettings(
     val ai: Boolean,
     val model: String,
+    val cleanDays: Int? = null, // null on a server from before 0.2.0
+    val trashDays: Int? = null,
 )
 
 data class TodayBoard(
@@ -385,6 +406,20 @@ object Parse {
         at = o.str("at"),
     )
 
+    fun postApp(o: JSONObject) = PostApp(o.optLong("id"), o.str("name"), o.strOrNull("icon"), o.optInt("drafts"))
+
+    fun postApps(o: JSONObject): List<PostApp> {
+        val a = o.optJSONArray("apps") ?: return emptyList()
+        return (0 until a.length()).mapNotNull { a.optJSONObject(it)?.let(::postApp) }
+    }
+
+    private fun media(a: JSONArray?): List<Media> {
+        if (a == null) return emptyList()
+        return (0 until a.length()).mapNotNull { a.optJSONObject(it) }.map {
+            Media(it.optLong("id"), it.str("kind"), it.str("name"), it.strOrNull("thumb"), it.dblOrNull("duration"))
+        }
+    }
+
     fun draft(o: JSONObject): Draft {
         val revArr = o.optJSONArray("revisions")
         val revs = if (revArr == null) emptyList() else (0 until revArr.length()).mapNotNull {
@@ -412,6 +447,9 @@ object Parse {
             chars = chars,
             over = over,
             createdAt = o.str("created_at"),
+            app = o.optJSONObject("app")?.let(::postApp),
+            media = media(o.optJSONArray("media")),
+            deletedAt = o.strOrNull("deleted_at"),
         )
     }
 
@@ -512,6 +550,8 @@ object Parse {
     fun settings(o: JSONObject) = ServerSettings(
         ai = o.optBoolean("ai"),
         model = o.str("model"),
+        cleanDays = o.intOrNull("clean_days"),
+        trashDays = o.intOrNull("trash_days"),
     )
 
     fun todayBoard(o: JSONObject) = TodayBoard(

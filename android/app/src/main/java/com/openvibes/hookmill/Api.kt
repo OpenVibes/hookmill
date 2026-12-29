@@ -265,6 +265,32 @@ class Api(val base: String, private val token: String?) {
 
     // ---------------------------------------------------------------- drafts
 
+    suspend fun trashedDrafts(): List<Draft> = Parse.drafts(call("/drafts?trash=true")).filter { it.deletedAt != null }
+
+    private fun ids(ids: List<Long>) = JSONObject().put("ids", JSONArray(ids))
+
+    suspend fun trashDrafts(list: List<Long>) {
+        call("/drafts/trash", "POST", ids(list))
+    }
+
+    suspend fun untrashDrafts(list: List<Long>) {
+        call("/drafts/untrash", "POST", ids(list))
+    }
+
+    suspend fun purgeDrafts(list: List<Long>) {
+        call("/drafts/purge", "POST", ids(list))
+    }
+
+    suspend fun apps(): List<PostApp> = Parse.postApps(call("/apps"))
+
+    suspend fun setDraftApp(id: Long, appId: Long?): Draft =
+        Parse.draft(call("/drafts/$id", "PATCH", JSONObject().put("app_id", appId ?: JSONObject.NULL)))
+
+    suspend fun addApp(name: String): PostApp = Parse.postApp(call("/apps", "POST", JSONObject().put("name", name)))
+
+    suspend fun patchSettings(key: String, days: Int): ServerSettings =
+        Parse.settings(call("/settings", "PATCH", JSONObject().put(key, days)))
+
     suspend fun drafts(status: String? = null): List<Draft> {
         val p = if (!status.isNullOrBlank()) "/drafts?status=${q(status)}" else "/drafts"
         return Parse.drafts(call(p))

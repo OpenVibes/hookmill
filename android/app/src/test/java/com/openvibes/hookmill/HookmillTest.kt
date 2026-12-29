@@ -503,3 +503,47 @@ class HookmillTest {
         assertEquals("1000042.png", normalizeUploadFilename("1000042", "image/png", pngHeader))
     }
 }
+
+class PostListTest {
+    private fun post(id: Long, status: String = "draft", planned: String? = null, posted: String? = null, app: Long? = null): Draft =
+        Parse.draft(
+            JSONObject().put("id", id).put("text", "Post $id").put("status", status).put("planned_for", planned ?: JSONObject.NULL)
+                .put("posted_at", posted ?: JSONObject.NULL)
+                .put("app", if (app == null) JSONObject.NULL else JSONObject().put("id", app).put("name", "App $app").put("icon", JSONObject.NULL))
+                .put("media", org.json.JSONArray().put(JSONObject().put("id", 9).put("kind", "video").put("name", "a.mp4").put("thumb", "/t").put("duration", 62.5)))
+        )
+
+    @Test
+    fun plannedPostsComeFirstAndSkippedOnesLast() {
+        val all = listOf(post(1, "skipped"), post(2), post(3, planned = "2026-12-31"), post(4, planned = "2026-12-29"), post(5, "posted", posted = "2026-12-01T10:00:00Z"), post(6))
+        assertEquals(listOf(4L, 3L, 6L, 2L, 1L), postsFor(PostTab.TO_POST, all, emptyList()).map { it.id })
+        assertEquals(listOf(5L), postsFor(PostTab.COMPLETED, all, emptyList()).map { it.id })
+        assertEquals(emptyList<Long>(), postsFor(PostTab.TRASH, all, emptyList()).map { it.id })
+    }
+
+    @Test
+    fun oneAppAtATime() {
+        val all = listOf(post(1, app = 7), post(2), post(3, app = 8))
+        assertEquals(listOf(1L), postsFor(PostTab.TO_POST, all, emptyList(), 7).map { it.id })
+        assertEquals(listOf(2L), postsFor(PostTab.TO_POST, all, emptyList(), 0).map { it.id })
+        assertEquals("App 7", all[0].app!!.name)
+        assertNull(all[0].app!!.icon)
+        assertTrue(all[0].media.single().isVideo)
+    }
+
+    @Test
+    fun daysInWords() {
+        assertEquals("Today" to 0, plannedWords("2026-12-30", "2026-12-30"))
+        assertEquals("Yesterday" to -1, plannedWords("2026-12-29", "2026-12-30"))
+        assertEquals("Tomorrow" to 1, plannedWords("2026-12-31", "2026-12-30"))
+        assertEquals("Sat 2 Jan" to 1, plannedWords("2027-01-02", "2026-12-30"))
+        assertEquals("1:03", filmLength(62.5))
+        assertEquals("0:25", filmLength(25.0))
+    }
+
+    @Test
+    fun anOlderServerHasNoCleanUp() {
+        assertNull(Parse.settings(JSONObject("""{"ai":true,"model":"m"}""")).cleanDays)
+        assertEquals(30, Parse.settings(JSONObject("""{"ai":true,"model":"m","clean_days":0,"trash_days":30}""")).trashDays)
+    }
+}

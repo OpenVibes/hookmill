@@ -749,6 +749,14 @@ fun SettingsScreen(model: AppModel) {
                 )
             }
 
+            model.prefs?.takeIf { it.cleanDays != null }?.let { p ->
+                SettingsCard("Clean up") {
+                    DaysRow("Move completed posts to the trash after", p.cleanDays ?: 0) { model.setDays("clean_days", it) }
+                    HorizontalDivider(color = C.line)
+                    DaysRow("Delete from the trash after", p.trashDays ?: 0) { model.setDays("trash_days", it) }
+                }
+            }
+
             // Active runners
             if (model.runners.isNotEmpty()) {
                 SettingsCard("Online runners") {

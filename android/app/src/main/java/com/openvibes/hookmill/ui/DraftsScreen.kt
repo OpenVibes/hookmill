@@ -34,8 +34,10 @@ import androidx.compose.material.icons.outlined.ArrowDownward
 import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.outlined.AttachFile
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.PlayCircleOutline
 import androidx.compose.material.icons.outlined.Share
@@ -82,186 +84,6 @@ import com.openvibes.hookmill.buildShareSpec
 import com.openvibes.hookmill.shortTime
 import com.openvibes.hookmill.validateDraftAttachmentKinds
 import kotlinx.coroutines.launch
-
-@Composable
-fun DraftsScreen(model: AppModel) {
-    val all = model.drafts
-    val draftCount = remember(all) { all.count { it.status == "draft" } }
-    val readyCount = remember(all) { all.count { it.status == "ready" } }
-    val postedCount = remember(all) { all.count { it.status == "posted" } }
-    val skippedCount = remember(all) { all.count { it.status == "skipped" } }
-
-    val filtered = remember(all, model.draftsTab) {
-        all.filter { it.status == model.draftsTab }
-    }
-
-    Scaffold(
-        containerColor = C.bg,
-        topBar = {
-            RootTopBar(
-                title = "Drafts",
-                model = model,
-                extraActions = {
-                    Button(
-                        onClick = { model.openDraft(0L) },
-                        shape = CardRadius,
-                        colors = primaryButtonColors(),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                    ) {
-                        Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text("New draft", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                    }
-                },
-            )
-        },
-        bottomBar = {
-            BottomNav(
-                active = Screen.Drafts,
-                activeOrdersCount = model.activeOrdersCount,
-                onSelect = { model.switchTab(it) },
-            )
-        },
-    ) { padding ->
-        Column(
-            Modifier
-                .fillMaxSize()
-                .padding(padding),
-        ) {
-            Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-                SegmentedBar(
-                    options = listOf(
-                        "draft" to "Draft ($draftCount)",
-                        "ready" to "Ready ($readyCount)",
-                        "posted" to "Posted ($postedCount)",
-                    ),
-                    selected = if (model.draftsTab == "skipped") "" else model.draftsTab,
-                    onSelect = { model.draftsTab = it },
-                )
-                if (skippedCount > 0) {
-                    Spacer(Modifier.height(8.dp))
-                    FilterChipFlat(
-                        label = "Skipped ($skippedCount)",
-                        selected = model.draftsTab == "skipped",
-                        onClick = { model.draftsTab = if (model.draftsTab == "skipped") "draft" else "skipped" },
-                    )
-                }
-            }
-
-            if (model.draftsError != null) {
-                ErrorBanner(
-                    message = model.draftsError!!,
-                    onRetry = { model.refreshDrafts(silent = false) },
-                )
-            }
-
-            if (model.loadingDrafts && all.isEmpty()) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = C.accent, strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
-                }
-            } else if (filtered.isEmpty()) {
-                EmptyState(
-                    title = "No ${model.draftsTab} posts",
-                    detail = if (model.draftsTab == "draft") "Keep an idea from Today or start a blank draft." else "",
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                )
-            } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    items(filtered, key = { it.id }) { d ->
-                        DraftListCard(model = model, draft = d, onClick = { model.openDraft(d.id) })
-                    }
-                    item { Spacer(Modifier.height(12.dp)) }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun DraftListCard(
-    model: AppModel,
-    draft: Draft,
-    onClick: () -> Unit,
-) {
-    val assetsById = remember(model.assets) { model.assets.associateBy { it.id } }
-    val thumbs = remember(draft.assetIds, assetsById) {
-        draft.assetIds.mapNotNull { assetsById[it] }
-    }
-
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(CardRadius)
-            .background(C.surface)
-            .border(1.dp, C.line, CardRadius)
-            .clickable(onClick = onClick)
-            .padding(15.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Pill(
-                draft.status,
-                color = C.draftStatusColor(draft.status),
-                bg = C.draftStatusSoft(draft.status),
-                border = C.line2,
-            )
-            if (draft.isThread) {
-                Spacer(Modifier.width(6.dp))
-                Pill("${draft.effectiveParts.size} parts")
-            }
-            if (draft.assetIds.isNotEmpty()) {
-                Spacer(Modifier.width(6.dp))
-                Pill("${draft.assetIds.size} media")
-            }
-            Spacer(Modifier.weight(1f))
-            val firstCount = draft.chars.firstOrNull() ?: XCounter.count(draft.text)
-            Text(
-                if (draft.isThread) "${draft.chars.maxOrNull() ?: firstCount} max" else "$firstCount / 280",
-                color = if (draft.anyOver) C.danger else C.muted,
-                fontFamily = Mono,
-                fontSize = 11.5.sp,
-            )
-        }
-
-        Text(
-            draft.text.ifBlank { "Untitled draft" },
-            color = C.text,
-            fontSize = 15.sp,
-            lineHeight = 21.sp,
-            maxLines = 4,
-            overflow = TextOverflow.Ellipsis,
-        )
-
-        if (thumbs.isNotEmpty()) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                for (a in thumbs.take(4)) {
-                    HookImage(
-                        model = model,
-                        urlOrPath = a.thumb ?: a.url,
-                        contentDescription = a.name,
-                        modifier = Modifier
-                            .size(width = 56.dp, height = 40.dp)
-                            .clip(RoundedCornerShape(4.dp))
-                            .border(1.dp, C.line2, RoundedCornerShape(4.dp)),
-                    )
-                }
-            }
-        }
-
-        val footerMeta = buildList {
-            draft.plannedFor?.let { add("Planned $it") }
-            draft.postedAt?.let { add("Posted ${shortTime(it)}") }
-            if (isEmpty() && draft.createdAt.isNotBlank()) add(shortTime(draft.createdAt))
-        }.joinToString(" · ")
-        if (footerMeta.isNotEmpty()) {
-            Text(footerMeta, color = C.faint, fontFamily = Mono, fontSize = 11.sp)
-        }
-    }
-}
 
 private sealed class PostSheetState {
     data class ThreadNextParts(
@@ -341,6 +163,8 @@ fun DraftEditorScreen(
 
     val assetsById = remember(model.assets) { model.assets.associateBy { it.id } }
     val attachedAssets = assetIds.mapNotNull { assetsById[it] }
+    var showApps by remember { mutableStateOf(false) }
+    val postApp = loaded?.app
     val partCounts = parts.map { XCounter.count(it) }
     val anyOver = partCounts.any { it > XCounter.LIMIT }
     val xInstalled = remember { ShareHelper.isXInstalled(context) }
@@ -348,7 +172,7 @@ fun DraftEditorScreen(
     suspend fun saveDraftInternal(overrideStatus: String? = null, overridePostedUrl: String? = null): Draft? {
         val api = model.api() ?: return null
         val targetStatus = overrideStatus ?: status
-        if ((targetStatus == "ready" || targetStatus == "posted") && parts.any { XCounter.isOver(it) }) {
+        if (targetStatus == "ready" && parts.any { XCounter.isOver(it) }) {
             model.say("Each part must fit within 280 characters.")
             return null
         }
@@ -459,6 +283,26 @@ fun DraftEditorScreen(
         )
     }
 
+    if (showApps) {
+        AppPickerSheet(
+            model = model,
+            current = postApp,
+            onPick = { picked ->
+                showApps = false
+                scope.launch {
+                    val saved = saveDraftInternal() ?: return@launch
+                    try {
+                        model.upsertDraft(model.api()!!.setDraftApp(saved.id, picked?.id))
+                        model.refreshDrafts(silent = true)
+                    } catch (e: ApiException) {
+                        model.say(model.onApiError(e))
+                    }
+                }
+            },
+            onDismiss = { showApps = false },
+        )
+    }
+
     postSheet?.let { state ->
         when (state) {
             is PostSheetState.ThreadNextParts -> ThreadNextPartSheet(
@@ -493,7 +337,7 @@ fun DraftEditorScreen(
                         )
                         if (updated != null) {
                             postSheet = null
-                            model.say("Marked as posted")
+                            model.say("Completed")
                         }
                     }
                 },
@@ -506,14 +350,19 @@ fun DraftEditorScreen(
         containerColor = C.bg,
         topBar = {
             DetailTopBar(
-                title = if (currentDraftId == 0L) "New draft" else "Edit draft",
-                subtitle = if (parts.size > 1) "${parts.size}-part thread" else status,
+                title = if (currentDraftId == 0L) "New post" else postApp?.name ?: "Post",
+                subtitle = if (parts.size > 1) "${parts.size}-part thread" else if (status == "posted") "Completed" else "",
                 onBack = { model.back() },
                 actions = {
+                    if (currentDraftId > 0L) {
+                        IconButton(onClick = { model.trashDrafts(listOf(currentDraftId)) { model.back() } }) {
+                            Icon(Icons.Outlined.DeleteOutline, contentDescription = "Move to trash", tint = C.muted, modifier = Modifier.size(20.dp))
+                        }
+                    }
                     TextButton(
                         onClick = {
                             scope.launch {
-                                if (saveDraftInternal() != null) model.say("Draft saved")
+                                if (saveDraftInternal() != null) model.say("Saved")
                             }
                         },
                         enabled = !saving,
@@ -565,6 +414,25 @@ fun DraftEditorScreen(
                             Icon(Icons.Outlined.Share, contentDescription = "Share to other app", tint = C.text, modifier = Modifier.size(18.dp))
                         }
                     }
+                    if (status != "posted") {
+                        IconButton(
+                            onClick = {
+                                scope.launch {
+                                    if (saveDraftInternal(overrideStatus = "posted") != null) {
+                                        model.say("Completed")
+                                        model.back()
+                                    }
+                                }
+                            },
+                            enabled = !saving,
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(CardRadius)
+                                .background(C.raised),
+                        ) {
+                            Icon(Icons.Outlined.CheckCircle, contentDescription = "Mark as completed", tint = C.accent, modifier = Modifier.size(21.dp))
+                        }
+                    }
                     Button(
                         onClick = { startShare(preferX = true) },
                         enabled = !sharing,
@@ -605,6 +473,17 @@ fun DraftEditorScreen(
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            // The app it is about, and its film or pictures as people will see them
+            AppPickRow(model = model, app = postApp, onClick = { showApps = true })
+            loaded?.media?.filter { it.id in assetIds }?.takeIf { it.isNotEmpty() }?.let { shown ->
+                MediaStill(
+                    model = model,
+                    media = shown,
+                    modifier = Modifier.fillMaxWidth().clickable { model.openAsset(shown.first().id) },
+                    corner = 14.dp,
+                )
+            }
+
             // Thread parts editor cards
             parts.forEachIndexed { index, partText ->
                 Column(
@@ -812,7 +691,7 @@ fun DraftEditorScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     for (st in listOf("draft", "ready", "posted", "skipped")) {
                         FilterChipFlat(
-                            label = st.replaceFirstChar { it.uppercase() },
+                            label = if (st == "posted") "Completed" else st.replaceFirstChar { it.uppercase() },
                             selected = status == st,
                             onClick = { status = st },
                         )

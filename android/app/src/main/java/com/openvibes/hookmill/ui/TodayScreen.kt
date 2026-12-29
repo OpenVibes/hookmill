@@ -283,9 +283,9 @@ fun TodayScreen(model: AppModel) {
                 item {
                     Spacer(Modifier.height(4.dp))
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text("Day's drafts", color = C.text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                        Text("Day's posts", color = C.text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                         TextButton(onClick = { model.switchTab(Screen.Drafts) }) {
-                            Text("All drafts ↗", color = C.muted, fontSize = 12.5.sp)
+                            Text("All posts", color = C.muted, fontSize = 12.5.sp)
                         }
                     }
                 }

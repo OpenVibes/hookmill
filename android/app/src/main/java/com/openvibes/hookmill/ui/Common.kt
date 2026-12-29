@@ -113,8 +113,8 @@ import com.openvibes.hookmill.Screen
 import com.openvibes.hookmill.XCounter
 import kotlinx.coroutines.launch
 
-val CardRadius = RoundedCornerShape(8.dp)
-val ChipRadius = RoundedCornerShape(6.dp)
+val CardRadius = RoundedCornerShape(14.dp)
+val ChipRadius = RoundedCornerShape(10.dp)
 
 @Composable
 fun fieldColors() = OutlinedTextFieldDefaults.colors(
@@ -149,10 +149,9 @@ fun primaryButtonColors() = ButtonDefaults.buttonColors(
 @Composable
 fun Kicker(text: String, modifier: Modifier = Modifier, color: Color = C.muted) {
     Text(
-        text.uppercase(),
-        fontFamily = Mono,
-        fontSize = 10.5.sp,
-        letterSpacing = 0.9.sp,
+        text,
+        fontSize = 13.sp,
+        fontWeight = FontWeight.SemiBold,
         color = color,
         modifier = modifier,
     )
@@ -281,7 +280,7 @@ fun RootTopBar(
                 .padding(start = 16.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(title, color = C.text, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp)
+            Text(title, color = C.text, fontFamily = Head, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.6).sp)
             if (badge.isNotEmpty()) {
                 Spacer(Modifier.width(8.dp))
                 Pill(badge, color = C.accent, bg = C.accentSoft, border = C.accent.copy(alpha = 0.45f))
@@ -328,6 +327,7 @@ fun RootTopBar(
                             menuOpen = false
                             model.open(Screen.SettingsScreen)
                             model.refreshRunners()
+                            model.loadPrefs()
                         },
                     )
                 }
@@ -358,7 +358,8 @@ fun DetailTopBar(
                 Text(
                     title,
                     color = C.text,
-                    fontSize = 16.5.sp,
+                    fontFamily = Head,
+                    fontSize = 18.sp,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -396,17 +397,17 @@ fun BottomNav(
             horizontalArrangement = Arrangement.SpaceEvenly,
         ) {
             NavItem(
+                label = "Posts",
+                icon = Icons.Outlined.EditNote,
+                selected = active is Screen.Drafts,
+                onClick = { onSelect(Screen.Drafts) },
+                modifier = Modifier.weight(1f),
+            )
+            NavItem(
                 label = "Today",
                 icon = Icons.Outlined.WbSunny,
                 selected = active is Screen.Today,
                 onClick = { onSelect(Screen.Today) },
-                modifier = Modifier.weight(1f),
-            )
-            NavItem(
-                label = "Drafts",
-                icon = Icons.Outlined.EditNote,
-                selected = active is Screen.Drafts,
-                onClick = { onSelect(Screen.Drafts) },
                 modifier = Modifier.weight(1f),
             )
             NavItem(

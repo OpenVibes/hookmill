@@ -66,7 +66,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     var activeGenerationJobId by mutableStateOf(0L)
 
     // Drafts state
-    var draftsTab by mutableStateOf("draft") // draft | ready | posted | skipped
+    var draftsTab by mutableStateOf(PostTab.TO_POST)
+    var draftsApp by mutableStateOf<Long?>(null) // only this app's posts
+    var trash by mutableStateOf<List<Draft>>(emptyList())
+    var apps by mutableStateOf<List<PostApp>>(emptyList())
+    var prefs by mutableStateOf<ServerSettings?>(null)
+    var trashFailed by mutableStateOf(0)
     var drafts by mutableStateOf<List<Draft>>(emptyList())
     var loadingDrafts by mutableStateOf(false)
     var draftsError by mutableStateOf<String?>(null)
@@ -141,14 +146,14 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     @Volatile private var foregroundStreamCall: Call? = null
 
     val screen: Screen
-        get() = stack.lastOrNull() ?: if (store.signedIn) Screen.Today else Screen.SignIn()
+        get() = stack.lastOrNull() ?: if (store.signedIn) Screen.Drafts else Screen.SignIn()
 
     val activeOrdersCount: Int
         get() = orders.count { it.isActive }
 
     init {
         if (store.signedIn) {
-            stack += Screen.Today
+            stack += Screen.Drafts
             bootstrapSignedIn(syncToServerToday = true)
         } else {
             stack += Screen.SignIn()
@@ -171,6 +176,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         refreshDrafts(silent = true)
         refreshOrders(silent = true)
         refreshAssets(silent = true)
+        loadPrefs()
         startForegroundStream()
     }
 
@@ -270,6 +276,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             is Screen.Drafts -> {
                 refreshDrafts(silent = drafts.isNotEmpty())
                 if (assets.isEmpty()) refreshAssets(silent = true)
+                loadPrefs()
             }
             is Screen.Orders -> refreshOrders(silent = orders.isNotEmpty())
             is Screen.Assets -> refreshAssets(silent = assets.isNotEmpty())
@@ -342,14 +349,14 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         if (shouldAsk) {
             goRoot(Screen.SignIn(askNotifications = true))
         } else {
-            goRoot(Screen.Today)
+            goRoot(Screen.Drafts)
             bootstrapSignedIn(syncToServerToday = true)
         }
     }
 
     fun finishNotificationsStep() {
         store.askedNotifications = true
-        goRoot(Screen.Today)
+        goRoot(Screen.Drafts)
         bootstrapSignedIn(syncToServerToday = true)
     }
 
@@ -375,6 +382,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         LiveService.apply(app)
         todayBoard = null
         drafts = emptyList()
+        trash = emptyList()
+        apps = emptyList()
+        draftsApp = null
+        prefs = null
         draftDetails.clear()
         orders = emptyList()
         orderDetails.clear()
@@ -513,6 +524,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 val list = api.drafts()
                 drafts = list
                 list.forEach { draftDetails[it.id] = it }
+                // A server from before 0.2.0 has neither a trash nor apps.
+                trash = try { api.trashedDrafts() } catch (_: ApiException) { emptyList() }
+                apps = try { api.apps() } catch (_: ApiException) { emptyList() }
             } catch (e: ApiException) {
                 draftsError = onApiError(e)
             } finally {
@@ -534,6 +548,71 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 say(onApiError(e))
             } finally {
                 loadingDraftDetail = false
+            }
+        }
+    }
+
+    fun completeDraft(d: Draft, on: Boolean) {
+        val api = store.api() ?: return
+        viewModelScope.launch {
+            try {
+                val saved = api.patchDraft(d.id, status = if (on) "posted" else "draft")
+                delay(260) // long enough to see the tick
+                upsertDraft(saved)
+                say(if (on) "Completed" else "Back in To post", "Undo") {
+                    viewModelScope.launch {
+                        try {
+                            upsertDraft(api.patchDraft(d.id, status = d.status))
+                        } catch (e: ApiException) {
+                            say(onApiError(e))
+                        }
+                    }
+                }
+            } catch (e: ApiException) {
+                say(onApiError(e))
+                refreshDrafts(silent = true)
+            }
+        }
+    }
+
+    fun trashDrafts(ids: List<Long>, then: () -> Unit = {}) = change(then) { api ->
+        api.trashDrafts(ids)
+        val at = java.time.Instant.now().toString()
+        trash = drafts.filter { it.id in ids }.map { it.copy(deletedAt = at) } + trash
+        drafts = drafts.filterNot { it.id in ids }
+        say(if (ids.size == 1) "In the trash" else "${ids.size} posts in the trash", "Undo") { restoreDrafts(ids) }
+    }
+
+    fun restoreDrafts(ids: List<Long>) = change { api ->
+        api.untrashDrafts(ids)
+        drafts = trash.filter { it.id in ids }.map { it.copy(deletedAt = null) } + drafts
+        trash = trash.filterNot { it.id in ids }
+    }
+
+    fun purgeDrafts(ids: List<Long>) = change { api ->
+        api.purgeDrafts(ids)
+        trash = trash.filterNot { it.id in ids }
+        say(if (ids.size == 1) "Deleted for good" else "${ids.size} posts deleted for good")
+    }
+
+    fun loadPrefs() = change(quiet = true) { api -> prefs = api.settings() }
+
+    fun setDays(key: String, days: Int) = change { api ->
+        prefs = api.patchSettings(key, days)
+        refreshDrafts(silent = true)
+        say("Saved")
+    }
+
+    private fun change(then: () -> Unit = {}, quiet: Boolean = false, block: suspend (Api) -> Unit) {
+        val api = store.api() ?: return
+        viewModelScope.launch {
+            try {
+                block(api)
+                then()
+            } catch (e: ApiException) {
+                val words = onApiError(e)
+                if (!quiet) say(words)
+                trashFailed++
             }
         }
     }
@@ -855,14 +934,16 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             }
             ev.type == "draft.changed" -> {
                 refreshDrafts(silent = true)
-                if (draftDetails.containsKey(ev.id)) loadDraftDetail(ev.id, silent = true)
+                // Not for every change: a post that just went to the trash must not come back through here.
+                if ((screen as? Screen.DraftEditor)?.id == ev.id && drafts.any { it.id == ev.id }) loadDraftDetail(ev.id, silent = true)
                 if (screen is Screen.Today) refreshToday(day = selectedDay, silent = true)
             }
             ev.type == "material.changed" -> {
                 if (screen is Screen.Today) refreshToday(day = selectedDay, silent = true)
                 if (screen is Screen.MaterialScreen) refreshMaterial(silent = true)
             }
-            ev.type == "asset.created" -> {
+            ev.type == "app.changed" -> refreshDrafts(silent = true)
+            ev.type == "asset.created" || ev.type == "asset.changed" -> {
                 refreshAssets(silent = true)
             }
             ev.type == "voice.changed" -> {
@@ -944,6 +1025,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                         }
                     }
                     open == "drafts" -> switchTab(Screen.Drafts)
+                    open == "completed" || open == "trash" -> {
+                        switchTab(Screen.Drafts)
+                        draftsTab = if (open == "trash") PostTab.TRASH else PostTab.COMPLETED
+                    }
                     open.startsWith("draft:") -> {
                         val raw = open.removePrefix("draft:").trim()
                         goRoot(Screen.Drafts)
@@ -989,6 +1074,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                         goRoot(Screen.Today)
                         open(Screen.SettingsScreen)
                         refreshRunners()
+                        loadPrefs()
                     }
                 }
             }
