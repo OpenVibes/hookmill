@@ -29,16 +29,36 @@ export function shift(day, n) {
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
 }
-export const go = (path) => {
-  location.hash = "#/" + path;
+export const go = (path, quietly) => {
+  if (!quietly) location.hash = "#/" + path;
+  else {
+    // Without a step in the history, for places nobody chose to go to.
+    history.replaceState(null, "", "#/" + path);
+    window.dispatchEvent(new Event("hashchange"));
+  }
 };
 export const refresh = () => window.dispatchEvent(new Event("reloadpage"));
-export const toast = (msg) => {
+export const toast = (msg, action, fn) => {
   const t = document.querySelector("#toast");
-  t.textContent = msg;
+  const hide = () => t.classList.remove("show");
+  t.replaceChildren(
+    msg,
+    ...(action
+      ? [
+          button(
+            action,
+            async () => {
+              hide();
+              await fn();
+            },
+            "text-btn",
+          ),
+        ]
+      : []),
+  );
   t.classList.add("show");
   clearTimeout(t.timer);
-  t.timer = setTimeout(() => t.classList.remove("show"), 3800);
+  t.timer = setTimeout(hide, action ? 6500 : 3800);
 };
 export function button(label, fn, cls = "", attrs = {}) {
   return h(
@@ -73,7 +93,7 @@ export const chip = (label) =>
   h(
     "span.chip",
     {
-      class: ["posted", "done", "ready"].includes(label)
+      class: ["completed", "done", "ready"].includes(label)
         ? "good"
         : ["failed", "cancelled"].includes(label)
           ? "bad"

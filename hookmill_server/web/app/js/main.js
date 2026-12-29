@@ -14,8 +14,10 @@ import {
   date,
 } from "./ui.js";
 import { generate, orderForm } from "./components.js";
+import { ICONS, icon } from "./look.js";
 import { today } from "./pages/today.js";
-import { drafts } from "./pages/drafts.js";
+import { changed, current, posts, step } from "./pages/posts.js";
+import { apps } from "./pages/apps.js";
 import { orders, assets, material, calendar } from "./pages/library.js";
 import {
   settings,
@@ -25,8 +27,9 @@ import {
   access,
 } from "./pages/settings.js";
 const routes = {
+  posts,
+  drafts: posts, // links from before
   today,
-  drafts,
   orders,
   assets,
   material,
@@ -36,14 +39,16 @@ const routes = {
   settings,
   access,
   activity,
+  apps,
 };
 const names = {
+  posts: "Posts",
   today: "Today",
-  drafts: "Drafts",
-  orders: "Orders",
-  assets: "Assets",
-  material: "Material",
   calendar: "Calendar",
+  assets: "Assets",
+  orders: "Orders",
+  material: "Material",
+  apps: "Apps",
   voice: "Voice",
   sources: "Sources",
   settings: "Settings",
@@ -58,7 +63,7 @@ let user = null,
 function brand() {
   return h(
     "a.brand",
-    { href: "#/today" },
+    { href: "#/posts" },
     h("img", { src: "/app/icon.svg", alt: "" }),
     "Hookmill",
   );
@@ -71,7 +76,7 @@ function jump() {
     list = h("div.jump-list");
   const actions = [
     ...Object.entries(names).map(([key, label]) => [label, () => go(key)]),
-    ["New draft", () => go("drafts/new")],
+    ["New post", () => go("posts/new")],
     ["New order", orderForm],
     ["Generate ideas", () => generate()],
   ];
@@ -136,6 +141,7 @@ function header() {
     h(
       "div.top-actions",
       {},
+      link([icon(ICONS.plus, 16), h("span", {}, "New post")], "posts/new", "btn primary new-post"),
       button("⌘ K", jump, "shortcut", { title: "Jump to a section" }),
       menu,
     ),
@@ -189,7 +195,7 @@ async function signin() {
               },
             );
             user = result.user;
-            go("today");
+            go("posts");
             live.start();
             render();
           },
@@ -209,7 +215,7 @@ async function signin() {
 }
 async function render() {
   const token = ++version;
-  const [page = "today", arg] = location.hash
+  const [page = "posts", arg] = location.hash
     .replace(/^#\/?/, "")
     .split("/")
     .filter(Boolean);
@@ -218,12 +224,13 @@ async function render() {
     live.stop();
     return signin();
   }
-  route = routes[page] ? page : "today";
+  route = page === "drafts" || !routes[page] ? "posts" : page;
   header();
   document.title = names[route] + " · Hookmill";
   try {
     const contents = await routes[route](arg);
-    if (token === version)
+    main.classList.toggle("full", route === "posts");
+    if (token === version && contents)
       main.replaceChildren(...contents.flat(Infinity).filter((x) => x != null));
   } catch (err) {
     if (token === version)
@@ -236,8 +243,9 @@ async function render() {
 }
 window.addEventListener("hashchange", () => {
   document.querySelectorAll("dialog").forEach((d) => d.close());
+  const same = route === "posts" && /^#\/(posts|drafts)/.test(location.hash);
   render();
-  window.scrollTo(0, 0);
+  if (!same) window.scrollTo(0, 0);
 });
 window.addEventListener("reloadpage", render);
 document.addEventListener("click", (e) => {
@@ -251,6 +259,11 @@ document.addEventListener("keydown", (e) => {
     jump();
     return;
   }
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s" && route === "posts" && current()) {
+    e.preventDefault();
+    if (current().dirty()) current().save().catch((err) => toast(err.message));
+    return;
+  }
   if (
     e.altKey ||
     e.metaKey ||
@@ -259,7 +272,10 @@ document.addEventListener("keydown", (e) => {
   )
     return;
   const action = {
-    n: () => go("drafts/new"),
+    n: () => go("posts/new"),
+    j: () => route === "posts" && step(1),
+    k: () => route === "posts" && step(-1),
+    x: () => route === "posts" && current()?.finish(),
     o: orderForm,
     g: () =>
       generate(
@@ -271,7 +287,12 @@ document.addEventListener("keydown", (e) => {
     Promise.resolve(action()).catch((e) => toast(e.message));
   }
 });
+let soon;
 live.on("*", (e) => {
+  if (route === "posts" && /^(draft|app|asset|activity)\./.test(e.type)) {
+    clearTimeout(soon);
+    soon = setTimeout(() => changed().catch(() => {}), 500);
+  }
   if (
     (route === "orders" &&
       (e.type.startsWith("order.") || e.type === "connected")) ||

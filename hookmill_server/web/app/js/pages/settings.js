@@ -20,6 +20,7 @@ import {
   date,
 } from "../ui.js";
 import { generate } from "../components.js";
+import { daysPicker } from "./posts.js";
 const snippet = (text) =>
   h(
     "div.snippet",
@@ -341,11 +342,19 @@ export async function settings() {
             toast("AI settings saved");
           },
         ),
+        section("Clean up"),
+        h(
+          "div.form",
+          {},
+          field("Move completed posts to the trash", daysPicker("clean_days", ai.clean_days)),
+          field("Empty the trash", daysPicker("trash_days", ai.trash_days)),
+          h("p.meta", {}, "Films and pictures stay in Assets."),
+        ),
         section("Workspace"),
-        ["Voice", "Sources", "AI access", "Activity"].map((v, i) =>
+        ["Apps", "Voice", "Sources", "AI access", "Activity"].map((v, i) =>
           link(
             v + " ↗",
-            ["voice", "sources", "access", "activity"][i],
+            ["apps", "voice", "sources", "access", "activity"][i],
             "menu-link",
           ),
         ),

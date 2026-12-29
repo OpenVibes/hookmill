@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS uploads(token TEXT PRIMARY KEY,owner INTEGER,name TEX
  lease TEXT,expires REAL,asset_id INTEGER);
 """
 # Keep nested JSON values intact on round trips. Expression indexes also cover sync and claim.
-TABLES = ("sources", "material", "voice", "suggestions", "drafts", "orders", "assets", "jobs", "settings")
+TABLES = ("sources", "material", "voice", "suggestions", "drafts", "orders", "assets", "jobs", "settings", "apps")
 for table in TABLES:
     SCHEMA += f"CREATE TABLE IF NOT EXISTS {table}(id INTEGER PRIMARY KEY AUTOINCREMENT, data TEXT NOT NULL CHECK(json_valid(data)));"
 SCHEMA += """

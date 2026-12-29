@@ -13,11 +13,14 @@ from . import assets
 from .db import Actor, Conflict, Forbidden, NotFound, TooLarge, Unauthorized, iso
 from .deps import current, need_full, need_owner
 from .models import (
+    AppInput,
     DraftInput,
     Finish,
     Generate,
+    Ids,
     Index,
     MaterialInput,
+    Moment,
     Note,
     OrderInput,
     SettingsPatch,
@@ -29,6 +32,8 @@ from .models import (
 from .store import clean
 
 router = APIRouter(prefix="/api/v1")
+# Pictures in lists are asked for again and again; a browser may keep them for a while.
+SOON = {"Cache-Control": "private, max-age=600", "X-Content-Type-Options": "nosniff"}
 # A time range, in the words of docs/CHANGES.md.
 From = Annotated[str, Query(alias="from")]
 
@@ -79,14 +84,16 @@ def edit_voice(body: VoicePatch, r: Request):
 
 @router.get("/settings")
 def settings(r: Request):
-    return reader(r).get("settings", 1)
+    return reader(r).prefs()
 
 
 @router.patch("/settings")
 def edit_settings(body: SettingsPatch, r: Request):
     s = mill(r)
     with s.change(need_full(r).actor, "settings.edit"):
-        return s.put("settings", body.model_dump(exclude_unset=True), 1)
+        s.put("settings", body.model_dump(exclude_unset=True), 1)
+    s.tidy()
+    return s.prefs()
 
 
 @router.get("/runners")
@@ -211,8 +218,61 @@ def dismiss(id: int, r: Request):
 
 
 @router.get("/drafts")
-def drafts(r: Request, status: str = "", from_: From = "", to: str = "", by: str = ""):
-    return {"drafts": reader(r).listing("drafts", {"from": from_, "to": to, "by": by}, status=status)}
+def drafts(
+    r: Request, status: str = "", from_: From = "", to: str = "", by: str = "", trash: bool = False, app_id: int | None = None
+):
+    when = {"from": from_, "to": to, "by": by}
+    return {"drafts": reader(r).listing("drafts", when, status=status, trash=trash, app_id=app_id)}
+
+
+@router.post("/drafts/trash")
+def trash(body: Ids, r: Request):
+    return {"drafts": mill(r).trash(need_full(r).actor, body.ids)}
+
+
+@router.post("/drafts/untrash")
+def untrash(body: Ids, r: Request):
+    return {"drafts": mill(r).untrash(need_full(r).actor, body.ids)}
+
+
+@router.post("/drafts/purge")
+def purge(body: Ids, r: Request):
+    return {"count": mill(r).purge(need_full(r).actor, body.ids)}
+
+
+@router.get("/apps")
+def apps(r: Request):
+    return {"apps": reader(r).apps()}
+
+
+@router.post("/apps")
+def add_app(body: AppInput, r: Request):
+    return mill(r).app(need_full(r).actor, body.model_dump())
+
+
+@router.patch("/apps/{id}")
+def edit_app(id: int, body: AppInput, r: Request):
+    return mill(r).app(need_full(r).actor, body.model_dump(), id)
+
+
+@router.delete("/apps/{id}")
+def drop_app(id: int, r: Request):
+    mill(r).drop_app(need_full(r).actor, id)
+    return {"ok": True}
+
+
+@router.post("/apps/{id}/icon")
+def set_icon(id: int, r: Request, file: UploadFile = File(...)):
+    return mill(r).app_icon(need_full(r).actor, id, file.file)
+
+
+@router.get("/apps/{id}/icon")
+def app_icon(id: int, r: Request):
+    s = reader(r)
+    icon = s.get("apps", id)["icon_asset_id"]
+    if not icon:
+        raise NotFound("No icon.")
+    return FileResponse(s.data / "assets" / s.get("assets", icon)["_path"], media_type="image/png", headers=SOON)
 
 
 @router.get("/drafts/{id}")
@@ -281,7 +341,7 @@ def download_file(r, id, sig, thumb):
         media_type="image/webp" if thumb else row["mime"],
         filename=None if thumb else row["name"],
         content_disposition_type="inline" if row["kind"] in ("image", "audio", "video") else "attachment",
-        headers={"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"},
+        headers=SOON if thumb else {"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"},
     )
 
 
@@ -293,6 +353,20 @@ def download(id: int, r: Request, sig: str = ""):
 @router.get("/assets/{id}/thumb")
 def thumb(id: int, r: Request, sig: str = ""):
     return download_file(r, id, sig, True)
+
+
+@router.get("/assets/{id}/preview")
+def preview(id: int, r: Request):
+    s = reader(r)
+    row = s.get("assets", id)
+    if not row.get("_clip"):
+        raise NotFound("No preview yet.")
+    return FileResponse(s.data / "assets" / assets.clip_name(row["_path"]), media_type="video/mp4", headers=SOON)
+
+
+@router.post("/assets/{id}/still")
+def still(id: int, body: Moment, r: Request):
+    return assets.set_still(mill(r), need_full(r).actor, id, body.at)
 
 
 @router.get("/orders")

@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -17,8 +18,9 @@ from fastapi.testclient import TestClient
 from PIL import Image, ImageDraw, ImageFont
 
 from .ai import templates
-from .assets import upload
+from .assets import refresh, upload
 from .db import SYSTEM, iso
+from .demo_art import APPS, film, slide, tile
 from .store import now, today
 
 PROJECTS = ("Fold Atlas", "Paper Signal", "Windowbox")
@@ -150,6 +152,21 @@ def transport(app):
     return httpx.MockTransport(handle)
 
 
+# app, days until it is planned (None: not planned), status, media, text
+POSTS = [
+    ("Tidebook", None, "draft", "film", "My daughter asks one question all summer: when does the sand come back?\n\nSo I built Tidebook. One beach, one page, the next low tide in big numbers.\n\nhttps://example.com/tidebook"),
+    ("Kettle", 1, "ready", "film", "Four minutes ruins green tea. I know because I did it for ten years.\n\nKettle knows 40 teas and rings once. That's the whole app."),
+    ("Nightjar", None, "draft", "film", "Something sang outside my window at 3 a.m. and I wanted a name for it.\n\nNightjar listens all night and shows me who came by. It runs on a phone I'd retired."),
+    ("Windowbox", 2, "ready", "film", "I've killed eleven basil plants. The twelfth has a page with its own photos, and it's 4 cm taller than on Monday."),
+    ("Paper Signal", None, "draft", "film", "Ninety notifications a day, and three of them mattered.\n\nPaper Signal prints them on one page at five. I read it with a coffee and then it's over."),
+    ("Fold Atlas", 4, "draft", "pictures", "Three contour weights on a pocket map. The thinnest one made the cut."),
+    ("Kettle", None, "draft", "picture", "A timer that rings once. If you missed it, the tea is already your problem."),
+    ("Fold Atlas", -1, "posted", "film", "I drew a walk on a screen, printed it on one sheet and folded it eight times. It fits behind my phone."),
+    ("Windowbox", -2, "posted", "picture", "Day 12. Two new leaves, one photo each."),
+    ("Paper Signal", -3, "posted", "picture", "Yesterday's page had four lines on it. Best day this month."),
+]
+
+
 def simulated_claim():
     interval = float(os.getenv("HOOKMILL_DEMO_TICK", "20"))
     expiry = time.time() + (max(120, interval * 2) if interval > 0 else 365 * 86400)
@@ -251,6 +268,7 @@ def seed(app):
                 dict(posted_at=(date.fromisoformat(today()) - timedelta(days=1)).isoformat() + "T12:00:00Z"),
                 d["id"],
             )
+    seed_posts(s)
     for i, status in enumerate(("done", "failed", "cancelled", "taken", "working", "queued")):
         o = s.queue(
             SYSTEM,
@@ -288,6 +306,52 @@ def seed(app):
             s.put("drafts", dict(order_id=o["id"]), 1)
         s.put("orders", values, o["id"])
     s.heartbeat("Studio runner", ["codex"])
+
+
+def seed_posts(s):
+    """The made-up apps, with an icon, a film and posts each."""
+    media, films = {}, bool(shutil.which("ffmpeg") and shutil.which("ffprobe"))
+    with tempfile.TemporaryDirectory(dir=s.data) as tmp:
+        if films:
+            with ThreadPoolExecutor(3) as pool:
+                list(pool.map(lambda n: film(n, Path(tmp) / (n.replace(" ", "") + "_demo.mp4")), APPS))
+        for name in APPS:
+            icon = io.BytesIO()
+            tile(name).save(icon, "PNG")
+            icon.seek(0)
+            s.app_icon(SYSTEM, s.app(SYSTEM, dict(name=name))["id"], icon)
+            plain = name.replace(" ", "")
+            for i in range(3):
+                shot = io.BytesIO()
+                slide(name, i).save(shot, "PNG")
+                shot.seek(0)
+                media.setdefault((name, "pictures"), []).append(upload(s, SYSTEM, f"{plain}-{i + 1}.png", shot)["id"])
+            media[name, "picture"] = media[name, "pictures"][1:2]
+            if films:
+                path = Path(tmp) / f"{plain}_demo.mp4"
+                with path.open("rb") as f:
+                    media[name, "film"] = [upload(s, SYSTEM, path.name, f)["id"]]
+    if films:
+        refresh(s)
+    names = ("Fold Atlas", "Fold Atlas", "Windowbox", "Paper Signal", "Paper Signal", "Fold Atlas")
+    for d, name in zip(reversed(s.rows("drafts")), names):
+        s.draft(SYSTEM, dict(app=name), d["id"])
+    start = date.fromisoformat(today())
+    for name, days, status, kind, text in reversed(POSTS):
+        when = None if days is None else (start + timedelta(days=days)).isoformat()
+        d = s.draft(
+            SYSTEM,
+            dict(
+                text=text,
+                status=status,
+                app=name,
+                planned_for=when,
+                asset_ids=media.get((name, kind)) or media[name, "picture"],
+                notes="Why this one: it starts with the problem, not with the app." if status != "posted" else "",
+            ),
+        )
+        if status == "posted":
+            s.put("drafts", dict(posted_at=when + "T12:00:00Z"), d["id"])
 
 
 async def tick(app):

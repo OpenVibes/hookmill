@@ -22,6 +22,7 @@ from starlette.routing import Mount, Route
 
 from . import __version__
 from .ai import AI
+from .assets import refresh
 from .auth import Auth
 from .bus import Bus
 from .config import Settings
@@ -88,6 +89,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     await asyncio.to_thread(mill.reap)
                     await asyncio.sleep(15)
 
+            async def tidying():
+                while True:
+                    with suppress(MillError):
+                        await asyncio.to_thread(mill.tidy)
+                    await asyncio.sleep(600)
+
+            async def looking():
+                # One at a time, so that a shelf of new films never takes the whole machine.
+                while True:
+                    done = await asyncio.to_thread(refresh, mill, 1)
+                    await asyncio.sleep(0.2 if done else 4)
+
             async def sync_sources():
                 while True:
                     for row in mill.rows("sources"):
@@ -96,7 +109,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                                 await asyncio.to_thread(sources.sync, SYSTEM, row["id"])
                     await asyncio.sleep(1800)
 
-            tasks.append(asyncio.create_task(housekeeping()))
+            for job in (housekeeping, tidying, looking):
+                tasks.append(asyncio.create_task(job()))
             tasks.append(asyncio.create_task(sync_sources()))
         if settings.demo:
             from .demo import tick  # noqa: PLC0415

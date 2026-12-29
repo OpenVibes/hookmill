@@ -1,6 +1,7 @@
 """Validate and content-address uploads before publishing their database records."""
 
 import hashlib
+import io
 import json
 import os
 import subprocess
@@ -10,7 +11,8 @@ from pathlib import Path
 
 from PIL import Image, ImageOps
 
-from .db import Invalid, TooLarge
+from . import looks
+from .db import Conflict, Invalid, TooLarge
 from .store import now
 
 IMAGE = {
@@ -97,32 +99,7 @@ def inspect(path, ext, poster):
         duration = float(info["format"].get("duration") or 0)
         if kind == "video":
             w, h = stream["width"], stream["height"]
-            frame = poster.with_suffix(".frame.png")
-            subprocess.run(
-                [
-                    "ffmpeg",
-                    "-loglevel",
-                    "error",
-                    "-nostdin",
-                    "-y",
-                    "-protocol_whitelist",
-                    "file",
-                    "-i",
-                    str(path),
-                    "-frames:v",
-                    "1",
-                    "-vf",
-                    "scale=480:480:force_original_aspect_ratio=decrease",
-                    str(frame),
-                ],
-                check=True,
-                timeout=30,
-                stderr=subprocess.DEVNULL,
-            )
-            # ffmpeg writes a PNG frame and Pillow makes the WebP, so builds without libwebp work too.
-            with Image.open(frame) as im:
-                im.convert("RGB").save(poster, "WEBP")
-            frame.unlink(missing_ok=True)
+            looks.still(path, duration, poster)
         return kind, mime, w, h, duration
     if ext in TEXT:
         with path.open(encoding="utf-8") as f:
@@ -190,9 +167,76 @@ def upload(store, actor, name, file, source="upload", order_id=None, lease_check
                 ),
             )
             if kind in ("image", "video"):
-                row = store.put("assets", dict(thumb=f"/api/v1/assets/{row['id']}/thumb"), row["id"])
+                seen = dict(thumb=f"/api/v1/assets/{row['id']}/thumb")
+                if kind == "video":  # its clip is made in the background: see `refresh`
+                    seen.update(_look=looks.LOOK, _clip=(base / clip_name(sha)).exists())
+                row = store.put("assets", seen, row["id"])
             if lease_check:
                 store.put("orders", dict(outputs=order["outputs"] + [row["id"]]), order_id)
                 store.event("order.output", order_id)
             store.event("asset.created", row["id"])
         return store.public("assets", row)
+
+
+def clip_name(sha):
+    return sha + ".clip.mp4"
+
+
+def refresh(store, limit=None):
+    """Give videos what they lack: a good still if theirs is from an older version, and a clip. Returns how many."""
+    done = 0
+    base = store.data / "assets"
+    for row in store.rows("assets"):
+        old, bare = row.get("_look", 0) < looks.LOOK, not row.get("_clip")
+        if row["kind"] != "video" or row.get("_blind") == looks.LOOK or not (old or bare):
+            continue
+        path, seen = base / row["_path"], dict(_look=looks.LOOK)
+        try:
+            if old:
+                looks.still(path, row["duration"], base / (row["_path"] + ".webp"))
+            if not (base / clip_name(row["_path"])).exists():
+                looks.clip(path, row["duration"], base / clip_name(row["_path"]))
+            seen["_clip"] = True
+        except (OSError, ValueError, subprocess.SubprocessError):
+            seen["_blind"] = looks.LOOK  # don't try the same file again and again
+        store.put("assets", seen, row["id"], touch=False)
+        store.event("asset.changed", row["id"])
+        done += 1
+        if limit and done >= limit:
+            break
+    return done
+
+
+def set_still(store, actor, id, at):
+    """Use the frame at `at` seconds as a video's picture."""
+    row = store.get("assets", id)
+    if row["kind"] != "video":
+        raise Conflict("Only a video has frames to choose from.")
+    if not 0 <= at <= (row["duration"] or 0):
+        raise Invalid("Choose a moment inside the video.")
+    base = store.data / "assets"
+    try:
+        looks.still(base / row["_path"], row["duration"], base / (row["_path"] + ".webp"), at)
+    except (OSError, ValueError, subprocess.SubprocessError) as e:
+        raise Invalid("Could not read that frame.") from e
+    row = store.put("assets", dict(_look=looks.LOOK), id)
+    store.event("asset.changed", id)
+    return store.public("assets", row)
+
+
+def icon(store, actor, name, file):
+    """An app's icon, cut square and brought to one size, kept as an asset that Media leaves out."""
+    try:
+        with Image.open(file) as im:
+            if im.format not in ("PNG", "JPEG", "WEBP"):
+                raise Invalid("Use a PNG, JPEG or WebP picture.")
+            if im.width * im.height > 40_000_000:
+                raise TooLarge("That picture is too large for an icon.")
+            square = ImageOps.fit(ImageOps.exif_transpose(im).convert("RGBA"), (256, 256))
+    except (OSError, ValueError, Image.DecompressionBombError) as e:
+        raise Invalid("Could not read this picture.") from e
+    out = io.BytesIO()
+    square.save(out, "PNG")
+    out.seek(0)
+    plain = "".join(c if c.isalnum() else "-" for c in name.lower()).strip("-")[:60] or "app"
+    return upload(store, actor, plain + "-icon.png", out, "icon")

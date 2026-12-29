@@ -144,6 +144,14 @@ class Store:
             changes[table, id] = (before, data)
         return data
 
+    def drop(self, table, id):
+        """Delete a record inside a change, so that it can be undone."""
+        assert table in TABLES
+        old = self.get(table, id)
+        self.db.x(f"DELETE FROM {table} WHERE id=?", (id,))
+        before = self.local.changes.get((table, id), (old, None))[0]
+        self.local.changes[table, id] = (before, None)
+
     def times(self, table, id=None):
         """When records were made and last changed: {id: (seconds, seconds)}."""
         assert table in TABLES
@@ -244,6 +252,11 @@ class Store:
                 if old is None:
                     self.check_references(table, rid, touched)
                     self.db.x(f"DELETE FROM {table} WHERE id=?", (rid,))
+                elif new is None:
+                    data, at = {k: v for k, v in old.items() if k != "id"}, time.time()
+                    self.db.x(
+                        f"INSERT INTO {table}(id,data,made_at,changed_at) VALUES(?,?,?,?)", (rid, jdump(data), at, at)
+                    )
                 else:
                     self.db.x(
                         f"UPDATE {table} SET data=?, changed_at=? WHERE id=?",
@@ -261,7 +274,13 @@ class Store:
                 ("drafts", "material_ids"),
                 ("suggestions", "material_ids"),
             ],
-            "assets": [("drafts", "asset_ids"), ("orders", "outputs"), ("material", "asset_ids")],
+            "assets": [
+                ("drafts", "asset_ids"),
+                ("orders", "outputs"),
+                ("material", "asset_ids"),
+                ("apps", "icon_asset_id"),
+            ],
+            "apps": [("drafts", "app_id")],
             "sources": [("material", "source_id")],
             "orders": [("drafts", "order_id"), ("assets", "order_id")],
             "drafts": [("orders", "draft_id")],

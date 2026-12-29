@@ -17,6 +17,7 @@ import {
   date,
   fmt,
 } from "./ui.js";
+import { appMark, clock, mediaThumb } from "./look.js";
 export const kinds = [
   "post",
   "thread",
@@ -43,15 +44,15 @@ export const draftLink = (d) =>
     h(
       "div.draft-tile",
       {},
-      chip(d.status),
-      h("p", {}, d.text || "Untitled draft"),
+      mediaThumb(d.media),
       h(
-        "small",
+        "div.words",
         {},
-        d.parts.length ? d.parts.length + " parts" : d.chars[0] + " / 280",
+        h("span.who", {}, appMark(d.app, 20), h("b", {}, d.app?.name || "No app"), chip(d.status === "posted" ? "completed" : d.status)),
+        h("p", {}, d.text || "Nothing written yet."),
       ),
     ),
-    "drafts/" + d.id,
+    "posts/" + d.id,
   );
 export function thumb(src, alt = "", cls = "") {
   return h("img", { src, alt, loading: "lazy", class: cls });
@@ -271,7 +272,7 @@ export function assetPreview(a) {
           );
           const target = select([
             ["", "New draft"],
-            ...editable.map((d) => [d.id, (d.text || "Untitled").slice(0, 65)]),
+            ...editable.map((d) => [d.id, (d.app ? d.app.name + ": " : "") + (d.text || "Untitled").slice(0, 55)]),
           ]);
           const picker = dialog(
             "Attach to draft",
@@ -288,7 +289,7 @@ export function assetPreview(a) {
                 document
                   .querySelectorAll("dialog[open]")
                   .forEach((el) => el.close());
-                go("drafts/" + out.id);
+                go("posts/" + out.id);
               },
               "Attach",
             ),
@@ -303,9 +304,14 @@ export const assetTile = (a) =>
   button(
     [
       a.thumb
-        ? thumb(a.thumb, a.name)
-        : h("div.file-icon", {}, a.kind.toUpperCase()),
-      h("div.asset-label", {}, h("strong", {}, a.name), h("small", {}, a.kind)),
+        ? mediaThumb([a])
+        : h("div.file-icon", {}, a.name.split(".").pop().toUpperCase()),
+      h(
+        "div.asset-label",
+        {},
+        h("strong", {}, a.name),
+        h("small", {}, a.kind === "video" && a.duration ? "Film, " + clock(a.duration) : a.kind === "image" ? "Picture" : a.kind),
+      ),
     ],
     () => assetPreview(a),
     "asset-tile",

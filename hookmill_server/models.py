@@ -39,6 +39,8 @@ class VoicePatch(Input):
 class SettingsPatch(Input):
     ai: bool = True
     model: str = Field(default="", min_length=1)
+    clean_days: int = Field(0, ge=0, le=3650, description="Move completed posts to the trash after this many days.")
+    trash_days: int = Field(30, ge=0, le=3650, description="Empty the trash after this many days; 0 never does.")
 
 
 class Generate(Input):
@@ -58,6 +60,20 @@ class DraftInput(Input):
     notes: str = ""
     planned_for: str | None = None
     posted_url: str = ""
+    app_id: int | None = None
+    app: str | None = Field(None, description="The app it is about, by name; a new name makes a new app.")
+
+
+class Ids(Input):
+    ids: list[int] = Field(min_length=1, max_length=500)
+
+
+class AppInput(Input):
+    name: str
+
+
+class Moment(Input):
+    at: float = Field(ge=0, description="Seconds into the video.")
 
 
 class Spec(Input):

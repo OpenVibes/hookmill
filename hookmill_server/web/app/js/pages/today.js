@@ -166,9 +166,9 @@ export async function today(day = date()) {
               h(
                 "div.idea-foot",
                 {},
-                button("＋ Keep as draft", async () => {
+                button("Keep it", async () => {
                   const d = await post("/suggestions/" + s.id + "/keep");
-                  go("drafts/" + d.id);
+                  go("posts/" + d.id);
                 }),
                 button(
                   "Dismiss",
@@ -189,10 +189,10 @@ export async function today(day = date()) {
       h(
         "section",
         {},
-        section("Day’s drafts", link("All drafts ↗", "drafts")),
+        section("Day’s posts", link("All posts ↗", "posts")),
         data.drafts.length
           ? data.drafts.map(draftLink)
-          : empty("No drafts for this day."),
+          : empty("No posts for this day."),
       ),
       h(
         "section",

@@ -23,7 +23,7 @@ from hookmill_server.db import SYSTEM, Unavailable
 
 DATA = Path(__file__).parent / "data"
 DAY = 86400
-NEW = {"created_at", "updated_at"}
+NEW = {"created_at", "updated_at"} | {"app", "app_id", "media", "deleted_at", "preview", "clean_days", "trash_days"}
 
 
 @pytest.fixture(scope="module")
@@ -124,8 +124,11 @@ def test_every_old_answer_is_still_there(old, was):
         for scope, who in (("read", old.reader), ("full", old.agent)):
             now = {t["name"]: set(t["inputSchema"].get("properties", {})) for t in old.rpc("tools/list", {}, who)["tools"]}
             before = was["tools"][scope]
-            assert set(now) - set(before) == {"changes", "list_orders", "get_order"}
-            assert all(set(args) <= now[n] <= set(args) | {"from", "to", "by"} for n, args in before.items())
+            fresh = {"changes", "list_orders", "get_order", "list_apps"}
+            fresh |= {"save_app", "trash_drafts", "restore_drafts"} if scope == "full" else set()
+            assert set(now) - set(before) == fresh
+            more = {"from", "to", "by", "trash", "app", "app_id", "notes", "planned_for"}
+            assert all(set(args) <= now[n] <= set(args) | more for n, args in before.items())
 
 
 def test_the_database_only_gains(old):
@@ -135,7 +138,7 @@ def test_the_database_only_gains(old):
             return {t: {(r[1], r[2], r[3]) for r in c.execute(f"PRAGMA table_info({t})")} for t in tables}
 
     before, after = shape(DATA / "hookmill-0.1.0.db"), shape(old.db.path)
-    assert set(after) - set(before) == {"notify_outbox"}
+    assert set(after) - set(before) == {"notify_outbox", "apps"}
     assert all(cols <= after[t] and not any(c[2] for c in after[t] - cols) for t, cols in before.items())
 
 

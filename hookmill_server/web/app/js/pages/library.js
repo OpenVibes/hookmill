@@ -26,6 +26,7 @@ import {
   addNote,
   thumb,
 } from "../components.js";
+import { appMark } from "../look.js";
 export async function orders(id) {
   if (!id) {
     const { orders } = await get("/orders");
@@ -97,7 +98,7 @@ export async function orders(id) {
             )
           : empty("Deliverables will appear here."),
         o.draft_id
-          ? link("Open attached draft ↗", "drafts/" + o.draft_id, "btn")
+          ? link("Open its post ↗", "posts/" + o.draft_id, "btn")
           : null,
         o.summary ? h("p", {}, o.summary) : null,
         o.error ? h("pre.error", {}, o.error) : null,
@@ -236,7 +237,7 @@ export async function material(day = "") {
                 h(
                   "span.meta",
                   {},
-                  m.used_count ? "In " + m.used_count + " drafts" : "",
+                  m.used_count ? "In " + m.used_count + " posts" : "",
                 ),
               ),
               h("p.bodytext", {}, m.text),
@@ -299,7 +300,11 @@ export async function calendar(month = date().slice(0, 7)) {
           ? h("span.dot", { title: info.material_count + " material items" })
           : null,
         (info?.drafts || []).map((d) =>
-          link(d.text || "Untitled", "drafts/" + d.id, "cal-post " + d.status),
+          link(
+            [appMark(d.app, 18), d.media[0]?.thumb ? thumb(d.media[0].thumb) : null, h("span", {}, d.app?.name || d.text || "Untitled")],
+            "posts/" + d.id,
+            "cal-post " + d.status,
+          ),
         ),
       ),
     );

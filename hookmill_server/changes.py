@@ -23,9 +23,17 @@ OBJECTS = dict(
     orders="order",
     assets="asset",
     settings="settings",
+    apps="app",
 )
 PLURAL = dict(suggestion="ideas", order="orders", material="items", asset="files", draft="drafts")
-FIELDS = dict(text="the text", parts="the text", asset_ids="the media", notes="the notes", material_ids="the material")
+FIELDS = dict(
+    text="the text",
+    parts="the text",
+    asset_ids="the media",
+    notes="the notes",
+    material_ids="the material",
+    app_id="the app",
+)
 
 
 def seconds(stamp):
@@ -74,6 +82,14 @@ def describe(action, changes):
     if action in ("draft.edit", "draft.restore") and "drafts" in rows:
         _, old, new = rows["drafts"][0]
         return said("drafts", "updated", "Back to an earlier version" if action.endswith("restore") else _edited(old, new))
+    if action in ("draft.trash", "draft.clean") and "drafts" in rows:
+        return said("drafts", "deleted", "Moved to the trash" if action == "draft.trash" else "Tidied away to the trash")
+    if action == "draft.untrash" and "drafts" in rows:
+        return said("drafts", "restored", "Back from the trash")
+    if action.startswith("app.") and "apps" in rows:
+        rows["apps"][0] = (rows["apps"][0][0], rows["apps"][0][1], rows["apps"][0][2] or rows["apps"][0][1])
+        event = {"create": "created", "delete": "deleted"}.get(action.split(".")[1], "updated")
+        return said("apps", event, {"created": "New app", "deleted": "Deleted"}.get(event, "Edited"))
     if action == "suggestion.dismiss" and "suggestions" in rows:
         return said("suggestions", "dismissed", "Dismissed")
     if action == "suggestions.generate" and "suggestions" in rows:
@@ -123,7 +139,8 @@ def undone(action, changes):
         return None
     kind, obj, title, summary = was
     word, _, event = kind.partition(".")
-    return f"{word}.{'deleted' if event == 'created' else 'updated'}", obj, title, f"Undid: {summary}"
+    now = {"created": "deleted", "deleted": "restored", "restored": "deleted"}.get(event, "updated")
+    return f"{word}.{now}", obj, title, f"Undid: {summary}"
 
 
 def columns(said):
@@ -160,7 +177,7 @@ def actor(who, via):
 def fetch(kind, obj, at):
     """Hookmill's own MCP tool that shows more about an object; none for what is gone."""
     what, _, id = obj.partition(":")
-    if kind.endswith(".deleted"):
+    if kind.endswith((".deleted", ".purged")):
         return None
     if what == "order":
         return {"tool": "get_order", "arguments": {"id": int(id)}}
@@ -171,6 +188,7 @@ def fetch(kind, obj, at):
         "material": {"tool": "get_material", "arguments": since},
         "suggestion": {"tool": "list_suggestions", "arguments": since},
         "voice": {"tool": "get_voice", "arguments": {}},
+        "app": {"tool": "list_apps", "arguments": {}},
     }.get(what or kind.split(".")[1])
 
 
@@ -199,7 +217,7 @@ def listing(db, tz, start=None, end=None, kinds=None, who=None, limit=50, cursor
     if cursor and not str(cursor).isdigit():
         raise Invalid("That cursor isn't one of ours. Start from the first page.")
     old = timewords.iso(time.time() - KEPT_DAYS * 86400).replace("+00:00", "Z")
-    where, args = ["kind != ''", "NOT (kind LIKE '%.deleted' AND at < ?)"], [old]
+    where, args = ["kind != ''", "NOT ((kind LIKE '%.deleted' OR kind LIKE '%.purged') AND at < ?)"], [old]
     for sign, t in ((">=", a), ("<", b)):
         if t is not None:
             where.append(f"at {sign} ?")

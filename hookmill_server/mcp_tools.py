@@ -54,8 +54,21 @@ class Suggestions(Status):
     day: str | None = None
 
 
+class Drafts(Status):
+    trash: bool = Field(False, description="The posts in the trash instead.")
+
+
 class Which(Input):
     id: int
+
+
+class SaveApp(Input):
+    name: str = Field(description="An app that has this name already is changed, not made twice.")
+    icon_asset_id: int | None = Field(None, description="A square picture you uploaded with start_upload.")
+
+
+class DraftIds(Input):
+    ids: list[int]
 
 
 class AssetFilter(Range):
@@ -68,6 +81,9 @@ class CreateDraft(Input):
     parts: list[str] = Field(default_factory=list)
     material_ids: list[int] = Field(default_factory=list)
     asset_ids: list[int] = Field(default_factory=list)
+    app: str | None = Field(None, description="The app it is about, by name; a new name makes a new app.")
+    notes: str = ""
+    planned_for: str | None = None
 
 
 class EditDraft(DraftInput):
@@ -113,7 +129,8 @@ READ = {
     "get_voice": Input,
     "get_material": MaterialFilter,
     "list_suggestions": Suggestions,
-    "list_drafts": Status,
+    "list_drafts": Drafts,
+    "list_apps": Input,
     "list_assets": AssetFilter,
     "list_orders": Status,
     "get_order": Which,
@@ -122,6 +139,11 @@ READ = {
 ABOUT = {
     "changes": "What happened in a time range, newest first: material, ideas, drafts, media, orders and sources that "
     "were made, changed or finished, and who did it.",
+    "list_apps": "The apps posts can be about, with how many posts each has.",
+    "save_app": "Make an app, or give one its icon. Its icon and name stand beside every post about it.",
+    "create_draft": "Write a post for review. Say which app it is about, and attach its film or pictures.",
+    "trash_drafts": "Move posts to the trash. The owner can take them out again.",
+    "restore_drafts": "Take posts back out of the trash.",
 }
 
 
@@ -133,6 +155,9 @@ WRITE = {
     "suggest_posts": Generate,
     "create_draft": CreateDraft,
     "update_draft": EditDraft,
+    "trash_drafts": DraftIds,
+    "restore_drafts": DraftIds,
+    "save_app": SaveApp,
     "queue_order": Queue,
     "next_order": Next,
     "order_note": Note,
@@ -217,6 +242,23 @@ class Tools:
     def update_draft(self, c, id, **kw):
         return self.s.draft(c.actor, kw, id)
 
+    def list_apps(self, c):
+        return dict(apps=self.s.apps())
+
+    def trash_drafts(self, c, ids):
+        return dict(drafts=self.s.trash(c.actor, ids))
+
+    def restore_drafts(self, c, ids):
+        return dict(drafts=self.s.untrash(c.actor, ids))
+
+    def save_app(self, c, name, icon_asset_id=None):
+        with self.s.change(c.actor, "app.edit"):
+            app = self.s.app_named(c.actor, name)
+            if icon_asset_id is not None:
+                with (self.s.data / "assets" / self.s.get("assets", icon_asset_id)["_path"]).open("rb") as f:
+                    self.s.app_icon(c.actor, app["id"], f)
+            return self.s.public("apps", self.s.get("apps", app["id"]))
+
     def queue_order(self, c, size=None, seconds=None, **kw):
         spec = {k: v for k, v in dict(size=size, seconds=seconds).items() if v is not None}
         return self.s.queue(c.actor, **kw, spec=spec)
@@ -265,7 +307,7 @@ class Tools:
 def server(tools, scope):
     m = FastMCP(
         "Hookmill",
-        instructions="Read the voice and material first. Drafts and media are for owner review. " + RANGE_SENTENCE,
+        instructions="Read the voice and material first. Drafts and media are for owner review. Say which app a draft is about. " + RANGE_SENTENCE,
         stateless_http=True,
         streamable_http_path="/",
         transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False),
